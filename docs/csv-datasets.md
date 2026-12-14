@@ -122,6 +122,7 @@ Required columns: `source,destination,distance_m,stairs`.
 | `edge_id` | Recommended stable unique ID for closures; generated if absent/blank |
 | `name` | Optional walkway label; defaults to endpoint names |
 | `accessibility` | `unknown` (default), `verified_step_free`, or `not_step_free` |
+| `connection_type` | Optional walkway/stairs/ramp/elevator; must agree with the stairs boolean |
 | `source_ids`, `notes` | Provenance override and descriptive notes |
 
 Store each undirected pair once, regardless of edge ID. Reversed duplicates,
@@ -175,3 +176,10 @@ are checked through `readiness_issues()` or CLI `--require-ready`. The real-data
 review, source quality, measurement uncertainty and representative query coverage
 still require human verification. `building_dimensions.csv` and per-query
 experiment settings are outside this chunk.
+
+## Alignment audit
+
+Metadata may carry model_alignment and control-point anchors; optional connection_type
+preserves explicit floor transitions. See [coordinate alignment](coordinate-alignment.md)
+for the metadata and real-data preparation checks. `--audit` accepts this CSV
+bundle directly. These checks report discrepancies without editing input files.

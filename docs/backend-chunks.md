@@ -11,55 +11,54 @@ frontend files are not accidentally included in backend work.
 | 1 | Weighted graph, JSON validation, coordinates, filters, shared result type and data tests | Committed and pushed: `3e0717f` |
 | 2 | Five algorithms, weighted bidirectional Dijkstra, navigation agent, CLI, backend tests and API documentation | Committed and pushed: `692818a` |
 | 3 | Backend-only README, team handoff, delivery plan and API documentation review | Committed and pushed |
-| 4 | CSV ingestion, source/origin metadata and CSV validation tests | Implemented locally for review; confirm contract with Member 2 |
-| 5 | Measured-data alignment, elevations and heuristic/connection checks | Pending Member 2 data |
+| 4 | CSV ingestion, source/origin metadata and CSV validation tests | Committed and pushed; confirm contract with Member 2 |
+| 5 | Alignment transforms, coordinate/model/floor audits and synthetic rehearsal | Prepared locally; real-data sign-off pending Member 2/4 inputs |
 | 6 | Accessibility/replanning review using the real graph | Existing filters implemented; real-data verification pending |
 | 7 | Backend integration verification with Members 3 and 4 | Synthetic contract tested; team integration pending |
 | 8 | Member 1 report sections and shared contributions | Not drafted here |
 | 9 | Final backend validation, viva preparation and reviewed merge | Final stage |
 
 The local history was restarted earlier with a shared initialization commit for
-`main` and `Daniyal`. The user has already published chunks 1–3 on the new
+`main` and `Daniyal`. The user has already published chunks 1–4 on the new
 history. Subsequent chunk pushes are normal pushes; do not repeat the historical
 force-with-lease replacement procedure. Earlier Git metadata and working files
 were backed up outside the repository before that reset.
 
-## Chunk 4: exact review and commit scope
+## Chunk 5: exact review and commit scope
 
-Backend changes:
+This chunk prepares real-data checks using invented data; it does not claim that
+real coordinates, a survey or a Blender model have been aligned or verified.
 
-- `core/csv_loader.py`: parsing, normalization, stable IDs, provenance and coordinate handling.
-- `core/data_loader.py`: JSON/CSV directory dispatch with the same Campus output.
-- `cli.py`: dataset help accepts a JSON file or CSV directory.
-- `tests/test_csv_loader.py`: malformed-input and normalized-graph/route equivalence checks.
-- `data/examples/synthetic_csv/`: invented CSV fixture and source metadata.
-- `docs/csv-datasets.md` and the updated README/API/handoff/data-format/chunk docs.
-
-Validate, then stage explicitly:
+- `core/alignment.py`, `core/validation.py`: explicit transform and audit report.
+- `core/data_loader.py`, `core/csv_loader.py`: optional origin, alignment metadata
+  and floor-connection type validation, preserving existing data contracts.
+- `cli.py`: JSON audit output and explicit tolerances.
+- `data/examples/synthetic_alignment.json`, `tests/test_alignment.py`: synthetic
+  control points, stairs/ramp floor connections and regression tests.
+- README and alignment/data/API/handoff/chunk documentation updates.
 
 ```sh
-.venv/bin/python -m pytest tests/test_algorithms.py tests/test_core.py tests/test_data.py tests/test_csv_loader.py tests/test_cli.py -q
+.venv/bin/python -m pytest tests/test_algorithms.py tests/test_core.py tests/test_data.py tests/test_csv_loader.py tests/test_alignment.py tests/test_cli.py -q
 
-git add core/csv_loader.py core/data_loader.py cli.py tests/test_csv_loader.py
-git add data/examples/synthetic_csv
-git add README.md docs/csv-datasets.md docs/dataset-format.md
+git add core/alignment.py core/validation.py core/data_loader.py core/csv_loader.py cli.py
+git add data/examples/synthetic_alignment.json tests/test_alignment.py
+git add README.md docs/coordinate-alignment.md docs/csv-datasets.md docs/dataset-format.md
 git add docs/backend-handoff.md docs/backend-chunks.md docs/search.md
 git diff --cached --stat
 git diff --cached
 ```
 
-Suggested message: `Add validated campus CSV loading and query ingestion`.
-The user reviews, commits and pushes when ready. Documentation preparation never
-stages files or performs Git actions automatically. The existing frontend is
-unchanged, JSON files remain supported, and no real campus measurements or
-experimental benchmark results are claimed.
+Suggested message: `Add coordinate alignment and real-data preparation audits`.
+The user reviews, commits and pushes when ready. No preparation step stages,
+commits or pushes automatically. The current UI is preserved outside this set.
 
 ## Boundaries for later chunks
 
 4. Implemented: CSV parsing, normalization, stable IDs, provenance, origin metadata
    and malformed-input tests. Confirm the schema with Member 2 before real collection.
-5. Integrate measured coordinates and walking distances, validate 3D lower bounds,
-   document estimates, and confirm campus separation and floor connections.
+5. Implemented: explicit model transform and alignment/floor/topology audits with
+   synthetic rehearsal. Obtain measured coordinates and independent mesh control
+   points, run the checks and review warnings before claiming real-data alignment.
 6. Review actual stairs/access data, temporary closures, restoration after a
    closure, disconnected destinations and invalid requests. Do not certify
    wheelchair routing using stair avoidance alone.

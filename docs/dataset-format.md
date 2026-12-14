@@ -161,3 +161,13 @@ locations.csv, connections.csv and test_queries.csv. `load_campus(directory)` an
 files and catalogs remain compatible; catalog file entries may also reference
 bundle directories. See [CSV datasets](csv-datasets.md) for column definitions,
 source defaults, generated IDs, coordinate modes and row-level errors.
+
+## Coordinate and model audit
+
+Optional `origin` contains numeric latitude/longitude for the shared graph frame.
+Optional `model_alignment` declares scale, Z rotation, translation and independent
+control-point anchors. `connection_type` may label walkway/stairs/ramp/elevator
+edges and must agree with the stairs flag. Use the quality audit for coordinate
+reference residuals, model alignment, floor transitions and connectivity; these
+checks are additional to structural loading. See
+[coordinate alignment](coordinate-alignment.md) for definitions and examples.

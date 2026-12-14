@@ -16,7 +16,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip setuptools
 python -m pip install -e '.[test]'
-python -m pytest tests/test_algorithms.py tests/test_core.py tests/test_data.py tests/test_csv_loader.py tests/test_cli.py -q
+python -m pytest tests/test_algorithms.py tests/test_core.py tests/test_data.py tests/test_csv_loader.py tests/test_alignment.py tests/test_cli.py -q
 ```
 
 The backend has no third-party runtime dependencies. Pytest is a test dependency;
@@ -64,6 +64,8 @@ core/
   data_loader.py            JSON/CSV dispatch, validation and catalog loading
   csv_loader.py             CSV parsing, normalization, provenance and query loading
   coordinates.py            Local (x, y, z) positions and geographic conversion
+  alignment.py              Explicit graph/model transform and inverse
+  validation.py             Coordinate, floor, alignment and connectivity audit
   heuristics.py             Straight-line heuristic factory
   accessibility.py          Temporary closures and stair filtering
   agent.py                  NavigationAgent orchestration
@@ -110,7 +112,11 @@ certify wheelchair accessibility.
 - CSV ingestion is implemented for locations, connections and test queries,
   with metadata, source references and optional geographic projection. Use
   `load_campus('data/examples/synthetic_csv')` or `load_csv_campus(...)`.
-  Existing JSON behavior is unchanged. Real-data review/alignment remains pending.
+  Existing JSON behavior is unchanged. Real-data review remains pending.
+- Coordinate-alignment preparation is implemented with explicit scale/rotation/
+  translation, model anchors and JSON audit diagnostics. The new multi-floor
+  synthetic fixture rehearses the workflow; real surveying/model alignment still
+  needs Member 2/4 inputs and review.
 - Repeated runtime measurements, peak memory measurements and charts belong to
   Member 3. No experimental benchmark results are claimed here.
 - The optional UI/3D prototype may exist locally but is not part of Member 1's
@@ -122,6 +128,15 @@ For the CSV schema, origin conventions and diagnostics, see
 ```sh
 python -m cli --dataset data/examples/synthetic_csv --start gate --goal parking --algorithm bidirectional
 ```
+
+Check the synthetic alignment/floor fixture without changing graph coordinates:
+
+```sh
+python -m cli --dataset data/examples/synthetic_alignment.json --audit
+```
+
+See [coordinate alignment](docs/coordinate-alignment.md) for transforms, metadata,
+checks, thresholds and the real-data handoff checklist.
 
 Start with the [team handoff](docs/backend-handoff.md), then use the
 [API and metric definitions](docs/search.md), [dataset format](docs/dataset-format.md)

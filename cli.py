@@ -14,6 +14,9 @@ def main():
     parser.add_argument("--catalog", type=Path, default=Path("data/campuses.json"))
     parser.add_argument("--dataset", type=Path, help="JSON file or CSV bundle directory instead of the catalog")
     parser.add_argument("--require-ready", action="store_true", help="Fail if assignment targets are unmet")
+    parser.add_argument("--audit", action="store_true", help="Emit a JSON coordinate, floor and connectivity audit")
+    parser.add_argument("--coordinate-tolerance-m", type=float, default=1.0, help="Audit local/geographic tolerance in metres")
+    parser.add_argument("--alignment-tolerance", type=float, default=0.25, help="Audit anchor tolerance in model units")
     parser.add_argument("--start", help="Start location ID (requires --dataset and --goal)")
     parser.add_argument("--goal", help="Destination location ID")
     parser.add_argument("--algorithm", choices=(*ALGORITHMS, "all"), default="astar")
@@ -25,6 +28,10 @@ def main():
         parser.error("Routing requires --dataset, --start and --goal")
     if routing and args.require_ready:
         parser.error("Use --require-ready separately from route searches")
+    if routing and args.audit:
+        parser.error("Use --audit separately from route searches")
+    if not args.audit and (args.coordinate_tolerance_m != 1.0 or args.alignment_tolerance != 0.25):
+        parser.error("Tolerance options require --audit")
     if not routing and (args.block or args.avoid_stairs or args.algorithm != "astar"):
         parser.error("Search options require --dataset, --start and --goal")
     try:
@@ -37,6 +44,14 @@ def main():
             print(json.dumps([result.to_dict() for result in results], indent=2, allow_nan=False))
             return 0 if all(result.found for result in results) else 1
         campuses = [load_campus(args.dataset)] if args.dataset else list(load_catalog(args.catalog).values())
+        if args.audit:
+            from core.validation import audit_campus
+            reports = [audit_campus(campus, coordinate_tolerance_m=args.coordinate_tolerance_m,
+                                   alignment_tolerance=args.alignment_tolerance) for campus in campuses]
+            print(json.dumps([report.to_dict() for report in reports], indent=2, allow_nan=False))
+            failed = any(not report.passes_checks or (args.require_ready and report.readiness_issues)
+                         for report in reports)
+            return 1 if failed else 0
         unready = False
         for campus in campuses:
             data = campus.data

@@ -135,7 +135,7 @@ def _locations(path, mode, origin, defaults, known):
 def _connections(path, nodes, defaults, known):
     _, rows = _rows(path, {"source", "destination", "distance_m", "stairs"},
                      {"edge_id", "source", "destination", "distance_m", "stairs", "name",
-                      "accessibility", "source_ids", "notes"})
+                      "accessibility", "source_ids", "notes", "connection_type"})
     by_id = {node["id"]: node for node in nodes}
     seen, pairs, edges = {}, {}, []
     for line, row in rows:
@@ -168,6 +168,11 @@ def _connections(path, nodes, defaults, known):
                 "source_ids": _source_refs(row, defaults, known, path, line)}
         if row.get("notes"):
             edge["notes"] = row["notes"]
+        if row.get("connection_type"):
+            kind = row["connection_type"]
+            if kind not in ("walkway", "stairs", "ramp", "elevator") or stairs != (kind == "stairs"):
+                _fail(path, line, "connection_type", "use walkway/stairs/ramp/elevator consistent with the stairs flag")
+            edge["connection_type"] = kind
         edges.append(edge)
     return edges
 

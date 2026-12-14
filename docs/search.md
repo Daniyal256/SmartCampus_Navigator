@@ -103,6 +103,8 @@ JSON output, exit codes and repeated closure options.
 - `core/accessibility.py`: per-request closures and stair filtering.
 - `core/coordinates.py`: node elevations and campus-scale geographic projection.
 - `core/heuristics.py`: Euclidean heuristic factory.
+- `core/alignment.py`: reversible explicit model transform; never changes search weights.
+- `core/validation.py`: coordinate/model/floor/connectivity audit reports.
 - `core/agent.py`: NavigationAgent orchestration.
 - `core/result.py`: shared immutable result type; `core/errors.py`: dataset errors.
 
@@ -125,7 +127,7 @@ and valid positive costs. Use the agent for input checks and SearchResult output
 Run the backend and CLI tests from the repository root:
 
 ```sh
-python -m pytest tests/test_algorithms.py tests/test_core.py tests/test_data.py tests/test_csv_loader.py tests/test_cli.py -q
+python -m pytest tests/test_algorithms.py tests/test_core.py tests/test_data.py tests/test_csv_loader.py tests/test_alignment.py tests/test_cli.py -q
 ```
 
 Backend setup needs `.[test]` only. The optional local frontend and its UI tests
@@ -133,3 +135,9 @@ are outside Member 1's documentation commit. Runtime benchmarking remains Member
 3's responsibility. Python 3.12 is the agreed project target; the existing 3.9
 environment is also supported. See [the team handoff](backend-handoff.md) for
 integration boundaries and remaining work.
+
+Alignment transforms are for Member 4's route/model integration. A* still uses
+original graph metre coordinates; scaling a model does not scale search costs.
+The audit compares reference points and validates floor connections; it does not
+change the algorithm guarantees or SearchResult fields. See
+[coordinate alignment](coordinate-alignment.md).

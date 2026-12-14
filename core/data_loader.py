@@ -5,7 +5,8 @@ import math
 from pathlib import Path
 from .graph import Campus
 from .errors import DatasetError
-from .coordinates import node_position
+from .coordinates import geographic_to_local, node_position
+from .alignment import ModelAlignment
 
 def _require(condition, message):
     if not condition:
@@ -49,6 +50,17 @@ def validate(data):
     _require(data.get("status") in ("template", "synthetic", "collected"), "Invalid status")
     _require(data.get("coordinate_system") == {"type": "local_cartesian", "units": "metres"},
              "Use local_cartesian coordinates in metres")
+    origin = data.get("origin")
+    if origin is not None:
+        _require(isinstance(origin, dict) and {"latitude", "longitude"} <= set(origin),
+                 "origin requires numeric latitude and longitude")
+        try:
+            geographic_to_local(origin["latitude"], origin["longitude"],
+                                origin_latitude=origin["latitude"], origin_longitude=origin["longitude"])
+        except ValueError as error:
+            raise DatasetError(f"Invalid origin: {error}") from error
+    if "model_alignment" in data:
+        ModelAlignment.from_metadata(data["model_alignment"])
     sources = _records(data, "sources")
     source_ids = {s["id"] for s in sources}
     for source in sources:
@@ -86,6 +98,11 @@ def validate(data):
         _require(distance + 1e-9 >= straight,
                  f"{edge['id']}: distance below straight-line distance; A* heuristic would be unsafe")
         _require(type(edge.get("stairs")) is bool, f"{edge['id']}: stairs must be true/false")
+        if "connection_type" in edge:
+            _require(edge["connection_type"] in ("walkway", "stairs", "ramp", "elevator"),
+                     f"{edge['id']}: invalid connection_type")
+            _require(edge["stairs"] == (edge["connection_type"] == "stairs"),
+                     f"{edge['id']}: connection_type and stairs flag conflict")
         _require(edge.get("accessibility") in ("unknown", "verified_step_free", "not_step_free"),
                  f"{edge['id']}: invalid accessibility status")
         _require(not (edge["stairs"] and edge["accessibility"] == "verified_step_free"),

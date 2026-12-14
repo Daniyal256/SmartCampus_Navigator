@@ -148,7 +148,11 @@ Streamlit, NetworkX, Trimesh, collision detection or geometry imports.
 
 For each route node, `core.coordinates.node_position()` returns `(x, y, z)` in
 metres. Align GLB geometry to the same frame and preserve transformed vertices.
-The local prototype's renderer remains planar; do not claim floor-aware visuals
+Use `core.alignment.ModelAlignment` with explicit campus model_alignment metadata
+for the graph-to-mesh transformation. `core.validation.audit_campus()` compares
+geographic and model control points without editing positions or search costs.
+See [coordinate alignment](coordinate-alignment.md) for thresholds, anchors and
+floor-transition rules. The local prototype's renderer remains planar; do not claim floor-aware visuals
 until it uses elevation and explicit floor connections. Building/scenery meshes
 are separate from the walking graph and do not create navigable routes.
 
@@ -162,7 +166,7 @@ with Member 4 rather than including those files in this documentation commit.
 Run from the repository root after installing `.[test]`:
 
 ```sh
-python -m pytest tests/test_algorithms.py tests/test_core.py tests/test_data.py tests/test_csv_loader.py tests/test_cli.py -q
+python -m pytest tests/test_algorithms.py tests/test_core.py tests/test_data.py tests/test_csv_loader.py tests/test_alignment.py tests/test_cli.py -q
 python -m cli --dataset data/examples/synthetic_demo.json --start gate --goal parking --algorithm all
 ```
 
@@ -173,7 +177,8 @@ rest of the graph. For cafe-to-library, stair avoidance changes 40 m to 120 m.
 Equal-cost path sequences can differ across weighted algorithms.
 
 Member 1's next work is agreeing the implemented CSV contract and origin/source
-metadata with Member 2, validation against the measured data, integration fixes if needed,
+metadata with Member 2, running the implemented alignment/audit checks against
+measured data and independent model anchors, integration fixes if needed,
 and the assigned report sections. Campus mapping, full evaluation, Blender
 modeling and the final frontend are not claimed complete. Keep data collection
 ethical, exclude restricted locations and personal information, and declare AI
