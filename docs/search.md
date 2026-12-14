@@ -98,7 +98,8 @@ JSON output, exit codes and repeated closure options.
 - `algorithms/{bfs,dfs,ucs,astar,bidirectional}.py`: individual implementations.
 - `algorithms/_common.py`: parent reconstruction and shared priority search.
 - `core/graph.py`: Campus / WeightedGraph and undirected adjacency.
-- `core/data_loader.py`: current JSON validation/loading; CSV ingestion is next.
+- `core/data_loader.py`: JSON/CSV path dispatch, common validation and catalog loading.
+- `core/csv_loader.py`: strict CSV parsing, metadata/provenance, coordinates and query loading.
 - `core/accessibility.py`: per-request closures and stair filtering.
 - `core/coordinates.py`: node elevations and campus-scale geographic projection.
 - `core/heuristics.py`: Euclidean heuristic factory.
@@ -124,7 +125,7 @@ and valid positive costs. Use the agent for input checks and SearchResult output
 Run the backend and CLI tests from the repository root:
 
 ```sh
-python -m pytest tests/test_algorithms.py tests/test_core.py tests/test_data.py tests/test_cli.py -q
+python -m pytest tests/test_algorithms.py tests/test_core.py tests/test_data.py tests/test_csv_loader.py tests/test_cli.py -q
 ```
 
 Backend setup needs `.[test]` only. The optional local frontend and its UI tests

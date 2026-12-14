@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "notes": "Invented geometry for development and tests only. Never use as campus evidence or submitted real data.",
+  "coordinate_system": {
+    "type": "local_cartesian",
+    "units": "metres"
+  },
+  "sources": [
+    {
+      "id": "synthetic_design",
+      "citation": "Original synthetic example authored for this project; no real campus data.",
+      "method": "Manually designed metric coordinates and walking distances.",
+      "collected_on": "2026-12-14"
+    }
+  ],
+  "campus_id": "synthetic_csv",
+  "name": "Synthetic CSV demo - NOT an Air University map",
+  "status": "synthetic",
+  "csv_coordinates": "local",
+  "default_source_ids": [
+    "synthetic_design"
+  ]
+}

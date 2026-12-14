@@ -1,4 +1,4 @@
-"""Campus JSON validation and loading; no plotting dependencies."""
+"""Campus JSON/CSV validation and loading; no plotting dependencies."""
 
 import json
 import math
@@ -138,11 +138,20 @@ def validate(data):
 
 
 def load_campus(path):
+    """Load a JSON file or a directory containing a campus CSV bundle."""
+    if Path(path).is_dir():
+        return load_csv_campus(path)
     try:
         with Path(path).open(encoding="utf-8") as handle:
             return validate(json.load(handle))
     except (OSError, ValueError) as error:
         raise DatasetError(f"{path}: {error}") from error
+
+
+def load_csv_campus(directory):
+    """Explicit CSV-bundle entry point; same Campus result as JSON loading."""
+    from .csv_loader import load_csv_campus as load
+    return load(directory)
 
 
 def load_catalog(path):

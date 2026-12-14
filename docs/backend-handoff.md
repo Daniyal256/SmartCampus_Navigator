@@ -70,24 +70,27 @@ when the request starts and ends at the same node.
 
 ## Member 2: data boundary
 
-The current loader accepts the versioned JSON format in
-[dataset-format.md](dataset-format.md), not raw CSV. The following is the planned
-CSV-to-backend mapping; it is not an implemented CSV loader or a final CSV schema.
+The loader accepts versioned JSON files and CSV bundle directories. A bundle
+contains metadata.json, locations.csv, connections.csv and test_queries.csv;
+`load_campus()` dispatches by path type. See [CSV datasets](csv-datasets.md) for
+implemented headers, defaults, geographic mode and validation diagnostics, and
+[dataset format](dataset-format.md) for the normalized Campus contract.
 
-| Proposed CSV field | Backend representation |
+| CSV field | Backend representation |
 | --- | --- |
 | `node_id` | Node `id` |
 | `name` | Node display name |
 | `x`, `y` in metres | Node `position_m: [x, y]` |
 | `z` in metres | Optional node `elevation_m` (defaults to zero) |
 | `floor` | Optional integer `floor`; never used as a substitute for elevation |
-| `latitude`, `longitude` | Input to the coordinate helper; JSON loading does not automatically project them |
+| `latitude`, `longitude` | Projected in CSV geographic mode using metadata origin; optional references in local mode |
 | Connection `source`, `destination` | Edge `from`, `to` |
 | `distance_m`, `stairs` | Positive walking length and a real boolean in normalized JSON |
 
 Agree on stable connection IDs before collecting closures/queries. JSON edges
 also require a name, accessibility status and source references. Preserve these
-when implementing the CSV adapter; do not silently discard measurement sources.
+through metadata defaults or per-row source_ids. The adapter rejects missing
+or unknown provenance rather than silently discarding sources.
 See the complete JSON schema description for required fields and source records.
 
 Use one documented origin and axis convention per campus: x east, y north, z
@@ -159,7 +162,7 @@ with Member 4 rather than including those files in this documentation commit.
 Run from the repository root after installing `.[test]`:
 
 ```sh
-python -m pytest tests/test_algorithms.py tests/test_core.py tests/test_data.py tests/test_cli.py -q
+python -m pytest tests/test_algorithms.py tests/test_core.py tests/test_data.py tests/test_csv_loader.py tests/test_cli.py -q
 python -m cli --dataset data/examples/synthetic_demo.json --start gate --goal parking --algorithm all
 ```
 
@@ -169,8 +172,8 @@ forces a 170 m shortest route. Blocking `gate_junction` disconnects gate from th
 rest of the graph. For cafe-to-library, stair avoidance changes 40 m to 120 m.
 Equal-cost path sequences can differ across weighted algorithms.
 
-Member 1's next work is the CSV adapter and agreed origin/source metadata,
-validation against Member 2's measured data, backend integration fixes if needed,
+Member 1's next work is agreeing the implemented CSV contract and origin/source
+metadata with Member 2, validation against the measured data, integration fixes if needed,
 and the assigned report sections. Campus mapping, full evaluation, Blender
 modeling and the final frontend are not claimed complete. Keep data collection
 ethical, exclude restricted locations and personal information, and declare AI

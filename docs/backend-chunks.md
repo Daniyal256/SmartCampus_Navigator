@@ -10,8 +10,8 @@ frontend files are not accidentally included in backend work.
 | --- | --- | --- |
 | 1 | Weighted graph, JSON validation, coordinates, filters, shared result type and data tests | Committed and pushed: `3e0717f` |
 | 2 | Five algorithms, weighted bidirectional Dijkstra, navigation agent, CLI, backend tests and API documentation | Committed and pushed: `692818a` |
-| 3 | Backend-only README, team handoff, delivery plan and API documentation review | Prepared locally for review |
-| 4 | CSV ingestion and agreed source/origin metadata | Not implemented |
+| 3 | Backend-only README, team handoff, delivery plan and API documentation review | Committed and pushed |
+| 4 | CSV ingestion, source/origin metadata and CSV validation tests | Implemented locally for review; confirm contract with Member 2 |
 | 5 | Measured-data alignment, elevations and heuristic/connection checks | Pending Member 2 data |
 | 6 | Accessibility/replanning review using the real graph | Existing filters implemented; real-data verification pending |
 | 7 | Backend integration verification with Members 3 and 4 | Synthetic contract tested; team integration pending |
@@ -19,46 +19,45 @@ frontend files are not accidentally included in backend work.
 | 9 | Final backend validation, viva preparation and reviewed merge | Final stage |
 
 The local history was restarted earlier with a shared initialization commit for
-`main` and `Daniyal`. The user has already published chunks 1 and 2 on the new
+`main` and `Daniyal`. The user has already published chunks 1–3 on the new
 history. Subsequent chunk pushes are normal pushes; do not repeat the historical
 force-with-lease replacement procedure. Earlier Git metadata and working files
 were backed up outside the repository before that reset.
 
-## Chunk 3: exact review and commit scope
+## Chunk 4: exact review and commit scope
 
-Files:
+Backend changes:
 
-- `README.md`: backend setup, module ownership, guarantees, CLI/API and limitations.
-- `docs/backend-handoff.md`: concrete data, evaluation and frontend contracts.
-- `docs/backend-chunks.md`: current progress and remaining Member 1 work.
-- `docs/search.md`: reviewed API/metric definitions with corrected command formatting.
+- `core/csv_loader.py`: parsing, normalization, stable IDs, provenance and coordinate handling.
+- `core/data_loader.py`: JSON/CSV directory dispatch with the same Campus output.
+- `cli.py`: dataset help accepts a JSON file or CSV directory.
+- `tests/test_csv_loader.py`: malformed-input and normalized-graph/route equivalence checks.
+- `data/examples/synthetic_csv/`: invented CSV fixture and source metadata.
+- `docs/csv-datasets.md` and the updated README/API/handoff/data-format/chunk docs.
 
-Validate from the project root, then stage only those files:
+Validate, then stage explicitly:
 
 ```sh
-.venv/bin/python -m pytest tests/test_algorithms.py tests/test_core.py tests/test_data.py tests/test_cli.py -q
+.venv/bin/python -m pytest tests/test_algorithms.py tests/test_core.py tests/test_data.py tests/test_csv_loader.py tests/test_cli.py -q
 
-git add README.md docs/backend-handoff.md docs/backend-chunks.md docs/search.md
+git add core/csv_loader.py core/data_loader.py cli.py tests/test_csv_loader.py
+git add data/examples/synthetic_csv
+git add README.md docs/csv-datasets.md docs/dataset-format.md
+git add docs/backend-handoff.md docs/backend-chunks.md docs/search.md
 git diff --cached --stat
 git diff --cached
 ```
 
-After review, the user may run:
-
-```sh
-git commit -m "Document Member 1 backend setup and team handoff"
-git push origin Daniyal
-```
-
-No documentation preparation step stages files, creates commits or pushes
-automatically. Backend implementation and frontend behavior are unchanged in
-this documentation chunk. Code examples describe the current implementation;
-CSV support, real mapping and benchmark results are explicitly pending.
+Suggested message: `Add validated campus CSV loading and query ingestion`.
+The user reviews, commits and pushes when ready. Documentation preparation never
+stages files or performs Git actions automatically. The existing frontend is
+unchanged, JSON files remain supported, and no real campus measurements or
+experimental benchmark results are claimed.
 
 ## Boundaries for later chunks
 
-4. Agree the CSV schema with Member 2, then implement parsing, normalization,
-   stable connection IDs, sources, origin metadata and malformed-input tests.
+4. Implemented: CSV parsing, normalization, stable IDs, provenance, origin metadata
+   and malformed-input tests. Confirm the schema with Member 2 before real collection.
 5. Integrate measured coordinates and walking distances, validate 3D lower bounds,
    document estimates, and confirm campus separation and floor connections.
 6. Review actual stairs/access data, temporary closures, restoration after a
@@ -77,7 +76,7 @@ CSV support, real mapping and benchmark results are explicitly pending.
 ## Preserve the local integration prototype
 
 Keep `app.py`, `.streamlit/`, `visualization/`, and `tests/test_ui.py` outside
-Member 1's documentation commit. They may remain untracked locally and are not
+Member 1's backend commits. They may remain untracked locally and are not
 required to reproduce backend setup or examples from the published branch.
 Preserving them does not attribute another member's contributions or mark the
 final application complete.

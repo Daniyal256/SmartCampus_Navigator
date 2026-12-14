@@ -16,7 +16,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip setuptools
 python -m pip install -e '.[test]'
-python -m pytest tests/test_algorithms.py tests/test_core.py tests/test_data.py tests/test_cli.py -q
+python -m pytest tests/test_algorithms.py tests/test_core.py tests/test_data.py tests/test_csv_loader.py tests/test_cli.py -q
 ```
 
 The backend has no third-party runtime dependencies. Pytest is a test dependency;
@@ -61,7 +61,8 @@ algorithms/                 BFS, DFS, UCS, A*, weighted bidirectional Dijkstra
   search.py                 Stable search facade
 core/
   graph.py                  Campus / WeightedGraph and undirected adjacency
-  data_loader.py            JSON validation, campus and catalog loading
+  data_loader.py            JSON/CSV dispatch, validation and catalog loading
+  csv_loader.py             CSV parsing, normalization, provenance and query loading
   coordinates.py            Local (x, y, z) positions and geographic conversion
   heuristics.py             Straight-line heuristic factory
   accessibility.py          Temporary closures and stair filtering
@@ -106,13 +107,21 @@ certify wheelchair accessibility.
   unreachable goals, elevations and the CLI.
 - E-9 and H-11 are separate empty collection templates. The demo is invented and
   intentionally below the assignment minimums.
-- CSV ingestion and automatic dataset origin metadata are not implemented yet.
-  The geographic conversion helper exists but is not called automatically by
-  the JSON loader. Real-data alignment and validation remain pending.
+- CSV ingestion is implemented for locations, connections and test queries,
+  with metadata, source references and optional geographic projection. Use
+  `load_campus('data/examples/synthetic_csv')` or `load_csv_campus(...)`.
+  Existing JSON behavior is unchanged. Real-data review/alignment remains pending.
 - Repeated runtime measurements, peak memory measurements and charts belong to
   Member 3. No experimental benchmark results are claimed here.
 - The optional UI/3D prototype may exist locally but is not part of Member 1's
   documentation chunk and is not required to run the backend.
+
+For the CSV schema, origin conventions and diagnostics, see
+[CSV datasets](docs/csv-datasets.md). Try the bundle from the CLI:
+
+```sh
+python -m cli --dataset data/examples/synthetic_csv --start gate --goal parking --algorithm bidirectional
+```
 
 Start with the [team handoff](docs/backend-handoff.md), then use the
 [API and metric definitions](docs/search.md), [dataset format](docs/dataset-format.md)

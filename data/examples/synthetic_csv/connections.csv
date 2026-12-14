@@ -1,0 +1,8 @@
+edge_id,source,destination,distance_m,stairs,name,accessibility
+gate_junction,gate,junction,40,false,Gate Junction,unknown
+junction_cafe,junction,cafe,40,false,Junction Cafe,unknown
+junction_ramp,junction,ramp,40,false,Junction Ramp,unknown
+ramp_library,ramp,library,40,false,Ramp Library,unknown
+cafe_library_stairs,cafe,library,40,true,Cafe Library Stairs,not_step_free
+library_parking,library,parking,40,false,Library Parking,unknown
+ramp_parking,ramp,parking,90,false,Ramp Parking,unknown

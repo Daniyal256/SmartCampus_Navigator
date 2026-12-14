@@ -152,3 +152,12 @@ needed for a completed campus; repeating the same pair does not add coverage.
 `data/examples/synthetic_demo.json` is a complete small syntax example with six
 nodes, seven walkways, three footprints and one query. All of its geometry is
 invented, and it intentionally fails assignment-readiness checks.
+
+## CSV input
+
+The same Campus contract can be loaded from a directory containing metadata.json,
+locations.csv, connections.csv and test_queries.csv. `load_campus(directory)` and
+`load_csv_campus(directory)` normalize and validate that bundle. Existing JSON
+files and catalogs remain compatible; catalog file entries may also reference
+bundle directories. See [CSV datasets](csv-datasets.md) for column definitions,
+source defaults, generated IDs, coordinate modes and row-level errors.

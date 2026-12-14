@@ -12,7 +12,7 @@ from algorithms import ALGORITHMS, search
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--catalog", type=Path, default=Path("data/campuses.json"))
-    parser.add_argument("--dataset", type=Path, help="Validate one dataset instead of the catalog")
+    parser.add_argument("--dataset", type=Path, help="JSON file or CSV bundle directory instead of the catalog")
     parser.add_argument("--require-ready", action="store_true", help="Fail if assignment targets are unmet")
     parser.add_argument("--start", help="Start location ID (requires --dataset and --goal)")
     parser.add_argument("--goal", help="Destination location ID")

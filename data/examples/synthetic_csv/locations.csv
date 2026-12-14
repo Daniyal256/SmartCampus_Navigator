@@ -1,0 +1,7 @@
+node_id,name,kind,x,y,z,floor
+gate,Example gate,gate,0,0,0,0
+junction,Example junction,junction,40,0,0,0
+cafe,Example cafeteria entrance,entrance,80,0,0,0
+ramp,Example ramp junction,junction,40,40,0,0
+library,Example library entrance,entrance,80,40,0,0
+parking,Example parking,parking,120,40,0,0
