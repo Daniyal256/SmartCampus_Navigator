@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "campuses": [
+    {"id": "e9", "file": "campuses/e9.json"},
+    {"id": "h11", "file": "campuses/h11.json"}
+  ]
+}

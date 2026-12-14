@@ -1,0 +1,717 @@
+{
+  "schema_version": 1,
+  "campus_id": "synthetic_demo",
+  "name": "Synthetic demo - NOT an Air University map",
+  "status": "synthetic",
+  "notes": "Invented geometry for development and tests only. Never use as campus evidence or submitted real data.",
+  "coordinate_system": {
+    "type": "local_cartesian",
+    "units": "metres"
+  },
+  "sources": [
+    {
+      "id": "synthetic_design",
+      "citation": "Original synthetic example authored for this project; no real campus data.",
+      "method": "Manually designed metric coordinates and walking distances.",
+      "collected_on": "2026-12-14"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "gate",
+      "name": "Example gate",
+      "kind": "gate",
+      "position_m": [
+        0,
+        0
+      ],
+      "source_ids": [
+        "synthetic_design"
+      ]
+    },
+    {
+      "id": "junction",
+      "name": "Example junction",
+      "kind": "junction",
+      "position_m": [
+        40,
+        0
+      ],
+      "source_ids": [
+        "synthetic_design"
+      ]
+    },
+    {
+      "id": "cafe",
+      "name": "Example cafeteria entrance",
+      "kind": "entrance",
+      "position_m": [
+        80,
+        0
+      ],
+      "source_ids": [
+        "synthetic_design"
+      ]
+    },
+    {
+      "id": "ramp",
+      "name": "Example ramp junction",
+      "kind": "junction",
+      "position_m": [
+        40,
+        40
+      ],
+      "source_ids": [
+        "synthetic_design"
+      ]
+    },
+    {
+      "id": "library",
+      "name": "Example library entrance",
+      "kind": "entrance",
+      "position_m": [
+        80,
+        40
+      ],
+      "source_ids": [
+        "synthetic_design"
+      ]
+    },
+    {
+      "id": "parking",
+      "name": "Example parking",
+      "kind": "parking",
+      "position_m": [
+        120,
+        40
+      ],
+      "source_ids": [
+        "synthetic_design"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "gate_junction",
+      "name": "Gate Junction",
+      "from": "gate",
+      "to": "junction",
+      "distance_m": 40,
+      "stairs": false,
+      "accessibility": "unknown",
+      "source_ids": [
+        "synthetic_design"
+      ]
+    },
+    {
+      "id": "junction_cafe",
+      "name": "Junction Cafe",
+      "from": "junction",
+      "to": "cafe",
+      "distance_m": 40,
+      "stairs": false,
+      "accessibility": "unknown",
+      "source_ids": [
+        "synthetic_design"
+      ]
+    },
+    {
+      "id": "junction_ramp",
+      "name": "Junction Ramp",
+      "from": "junction",
+      "to": "ramp",
+      "distance_m": 40,
+      "stairs": false,
+      "accessibility": "unknown",
+      "source_ids": [
+        "synthetic_design"
+      ]
+    },
+    {
+      "id": "ramp_library",
+      "name": "Ramp Library",
+      "from": "ramp",
+      "to": "library",
+      "distance_m": 40,
+      "stairs": false,
+      "accessibility": "unknown",
+      "source_ids": [
+        "synthetic_design"
+      ]
+    },
+    {
+      "id": "cafe_library_stairs",
+      "name": "Cafe Library Stairs",
+      "from": "cafe",
+      "to": "library",
+      "distance_m": 40,
+      "stairs": true,
+      "accessibility": "not_step_free",
+      "source_ids": [
+        "synthetic_design"
+      ]
+    },
+    {
+      "id": "library_parking",
+      "name": "Library Parking",
+      "from": "library",
+      "to": "parking",
+      "distance_m": 40,
+      "stairs": false,
+      "accessibility": "unknown",
+      "source_ids": [
+        "synthetic_design"
+      ]
+    },
+    {
+      "id": "ramp_parking",
+      "name": "Ramp Parking",
+      "from": "ramp",
+      "to": "parking",
+      "distance_m": 90,
+      "stairs": false,
+      "accessibility": "unknown",
+      "source_ids": [
+        "synthetic_design"
+      ]
+    }
+  ],
+  "buildings": [
+    {
+      "id": "demo_building",
+      "name": "Example academic block",
+      "footprint_m": [
+        [
+          7,
+          12
+        ],
+        [
+          31,
+          12
+        ],
+        [
+          31,
+          31
+        ],
+        [
+          7,
+          31
+        ]
+      ],
+      "height_m": 12,
+      "source_ids": [
+        "synthetic_design"
+      ],
+      "color": "#c99170",
+      "roof_color": "#ad6b50"
+    },
+    {
+      "id": "demo_cafe",
+      "name": "Example cafeteria",
+      "footprint_m": [
+        [
+          66,
+          -18
+        ],
+        [
+          94,
+          -18
+        ],
+        [
+          94,
+          0
+        ],
+        [
+          66,
+          0
+        ]
+      ],
+      "height_m": 7,
+      "source_ids": [
+        "synthetic_design"
+      ],
+      "color": "#e4c785",
+      "roof_color": "#c49e55"
+    },
+    {
+      "id": "demo_library",
+      "name": "Example library",
+      "footprint_m": [
+        [
+          65,
+          40
+        ],
+        [
+          95,
+          40
+        ],
+        [
+          95,
+          60
+        ],
+        [
+          65,
+          60
+        ]
+      ],
+      "height_m": 15,
+      "source_ids": [
+        "synthetic_design"
+      ],
+      "color": "#9eb4c1",
+      "roof_color": "#627d94"
+    }
+  ],
+  "queries": [
+    {
+      "id": "demo_gate_parking",
+      "start": "gate",
+      "goal": "parking"
+    }
+  ],
+  "scenery": {
+    "surfaces": [
+      {
+        "id": "entrance_road",
+        "kind": "road",
+        "footprint_m": [
+          [
+            -4,
+            -26
+          ],
+          [
+            4,
+            -26
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            -4,
+            5
+          ]
+        ],
+        "source_ids": [
+          "synthetic_design"
+        ]
+      },
+      {
+        "id": "south_road",
+        "kind": "road",
+        "footprint_m": [
+          [
+            -12,
+            -31
+          ],
+          [
+            143,
+            -31
+          ],
+          [
+            143,
+            -21
+          ],
+          [
+            -12,
+            -21
+          ]
+        ],
+        "source_ids": [
+          "synthetic_design"
+        ]
+      },
+      {
+        "id": "east_road",
+        "kind": "road",
+        "footprint_m": [
+          [
+            132,
+            -21
+          ],
+          [
+            143,
+            -21
+          ],
+          [
+            143,
+            72
+          ],
+          [
+            132,
+            72
+          ]
+        ],
+        "source_ids": [
+          "synthetic_design"
+        ]
+      },
+      {
+        "id": "north_garden",
+        "kind": "garden",
+        "footprint_m": [
+          [
+            0,
+            43
+          ],
+          [
+            54,
+            43
+          ],
+          [
+            54,
+            70
+          ],
+          [
+            0,
+            70
+          ]
+        ],
+        "source_ids": [
+          "synthetic_design"
+        ]
+      },
+      {
+        "id": "central_lawn",
+        "kind": "garden",
+        "footprint_m": [
+          [
+            45,
+            7
+          ],
+          [
+            62,
+            7
+          ],
+          [
+            62,
+            31
+          ],
+          [
+            45,
+            31
+          ]
+        ],
+        "source_ids": [
+          "synthetic_design"
+        ]
+      },
+      {
+        "id": "west_soil",
+        "kind": "soil",
+        "footprint_m": [
+          [
+            -12,
+            8
+          ],
+          [
+            2,
+            8
+          ],
+          [
+            2,
+            36
+          ],
+          [
+            -12,
+            36
+          ]
+        ],
+        "source_ids": [
+          "synthetic_design"
+        ]
+      },
+      {
+        "id": "parking_lot",
+        "kind": "parking",
+        "footprint_m": [
+          [
+            104,
+            44
+          ],
+          [
+            129,
+            44
+          ],
+          [
+            129,
+            64
+          ],
+          [
+            104,
+            64
+          ]
+        ],
+        "source_ids": [
+          "synthetic_design"
+        ]
+      },
+      {
+        "id": "academic_plaza",
+        "kind": "paving",
+        "footprint_m": [
+          [
+            4,
+            9
+          ],
+          [
+            34,
+            9
+          ],
+          [
+            34,
+            34
+          ],
+          [
+            4,
+            34
+          ]
+        ],
+        "source_ids": [
+          "synthetic_design"
+        ]
+      }
+    ],
+    "trees": [
+      {
+        "id": "tree_0",
+        "position_m": [
+          5,
+          49
+        ],
+        "source_ids": [
+          "synthetic_design"
+        ]
+      },
+      {
+        "id": "tree_1",
+        "position_m": [
+          16,
+          49
+        ],
+        "source_ids": [
+          "synthetic_design"
+        ]
+      },
+      {
+        "id": "tree_2",
+        "position_m": [
+          28,
+          49
+        ],
+        "source_ids": [
+          "synthetic_design"
+        ]
+      },
+      {
+        "id": "tree_3",
+        "position_m": [
+          41,
+          49
+        ],
+        "source_ids": [
+          "synthetic_design"
+        ]
+      },
+      {
+        "id": "tree_4",
+        "position_m": [
+          5,
+          63
+        ],
+        "source_ids": [
+          "synthetic_design"
+        ]
+      },
+      {
+        "id": "tree_5",
+        "position_m": [
+          18,
+          63
+        ],
+        "source_ids": [
+          "synthetic_design"
+        ]
+      },
+      {
+        "id": "tree_6",
+        "position_m": [
+          31,
+          63
+        ],
+        "source_ids": [
+          "synthetic_design"
+        ]
+      },
+      {
+        "id": "tree_7",
+        "position_m": [
+          45,
+          63
+        ],
+        "source_ids": [
+          "synthetic_design"
+        ]
+      },
+      {
+        "id": "tree_8",
+        "position_m": [
+          52,
+          14
+        ],
+        "source_ids": [
+          "synthetic_design"
+        ]
+      },
+      {
+        "id": "tree_9",
+        "position_m": [
+          52,
+          25
+        ],
+        "source_ids": [
+          "synthetic_design"
+        ]
+      },
+      {
+        "id": "tree_10",
+        "position_m": [
+          -6,
+          12
+        ],
+        "source_ids": [
+          "synthetic_design"
+        ]
+      },
+      {
+        "id": "tree_11",
+        "position_m": [
+          -6,
+          24
+        ],
+        "source_ids": [
+          "synthetic_design"
+        ]
+      },
+      {
+        "id": "tree_12",
+        "position_m": [
+          -6,
+          35
+        ],
+        "source_ids": [
+          "synthetic_design"
+        ]
+      },
+      {
+        "id": "tree_13",
+        "position_m": [
+          102,
+          15
+        ],
+        "source_ids": [
+          "synthetic_design"
+        ]
+      },
+      {
+        "id": "tree_14",
+        "position_m": [
+          114,
+          15
+        ],
+        "source_ids": [
+          "synthetic_design"
+        ]
+      },
+      {
+        "id": "tree_15",
+        "position_m": [
+          126,
+          15
+        ],
+        "source_ids": [
+          "synthetic_design"
+        ]
+      }
+    ],
+    "cars": [
+      {
+        "id": "car_0",
+        "position_m": [
+          108,
+          49
+        ],
+        "color": "#f6f6f3",
+        "source_ids": [
+          "synthetic_design"
+        ]
+      },
+      {
+        "id": "car_1",
+        "position_m": [
+          112,
+          49
+        ],
+        "color": "#556e9d",
+        "source_ids": [
+          "synthetic_design"
+        ]
+      },
+      {
+        "id": "car_2",
+        "position_m": [
+          120,
+          49
+        ],
+        "color": "#a44e4a",
+        "source_ids": [
+          "synthetic_design"
+        ]
+      },
+      {
+        "id": "car_3",
+        "position_m": [
+          124,
+          49
+        ],
+        "color": "#ece9df",
+        "source_ids": [
+          "synthetic_design"
+        ]
+      },
+      {
+        "id": "car_4",
+        "position_m": [
+          108,
+          59
+        ],
+        "color": "#667e71",
+        "source_ids": [
+          "synthetic_design"
+        ]
+      },
+      {
+        "id": "car_5",
+        "position_m": [
+          116,
+          59
+        ],
+        "color": "#b5bdc4",
+        "source_ids": [
+          "synthetic_design"
+        ]
+      },
+      {
+        "id": "car_6",
+        "position_m": [
+          124,
+          59
+        ],
+        "color": "#585c66",
+        "source_ids": [
+          "synthetic_design"
+        ]
+      }
+    ]
+  }
+}

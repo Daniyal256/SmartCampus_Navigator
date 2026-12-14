@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "campus_id": "e9",
+  "name": "Air University E-9 (dataset pending verification)",
+  "status": "template",
+  "notes": "Empty collection template. Add verified public locations and approximate measured walking distances; do not treat this as a real campus map.",
+  "coordinate_system": {"type": "local_cartesian", "units": "metres"},
+  "sources": [],
+  "nodes": [],
+  "edges": [],
+  "buildings": [],
+  "queries": []
+}

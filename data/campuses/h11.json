@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "campus_id": "h11",
+  "name": "Air University H-11 (dataset pending verification)",
+  "status": "template",
+  "notes": "Empty collection template. Confirm public campus layout, names and walkways before collection; do not treat this as a real campus map.",
+  "coordinate_system": {"type": "local_cartesian", "units": "metres"},
+  "sources": [],
+  "nodes": [],
+  "edges": [],
+  "buildings": [],
+  "queries": []
+}

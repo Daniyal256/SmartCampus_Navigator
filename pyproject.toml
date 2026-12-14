@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "smart-campus-navigator"
+version = "0.1.0"
+description = "AI Lab campus navigation and search comparison project"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+ui = ["streamlit>=1.50", "plotly>=5.18", "networkx>=3.2", "matplotlib>=3.7", "pandas>=2.0"]
+
+[project.scripts]
+smart-navigator = "cli:main"
+
+[tool.setuptools]
+py-modules = ["cli"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["algorithms*", "core*", "visualization*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
