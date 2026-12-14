@@ -1,0 +1,214 @@
+{
+  "schema_version": 1,
+  "campus_id": "synthetic_demo",
+  "name": "Synthetic demo - NOT an Air University map",
+  "status": "synthetic",
+  "notes": "Invented geometry for development and tests only. Never use as campus evidence or submitted real data.",
+  "coordinate_system": {
+    "type": "local_cartesian",
+    "units": "metres"
+  },
+  "sources": [
+    {
+      "id": "synthetic_design",
+      "citation": "Original synthetic example authored for this project; no real campus data.",
+      "method": "Manually designed metric coordinates and walking distances.",
+      "collected_on": "2026-12-14"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "gate",
+      "name": "Example gate",
+      "kind": "gate",
+      "position_m": [
+        0,
+        0
+      ],
+      "source_ids": [
+        "synthetic_design"
+      ]
+    },
+    {
+      "id": "junction",
+      "name": "Example junction",
+      "kind": "junction",
+      "position_m": [
+        40,
+        0
+      ],
+      "source_ids": [
+        "synthetic_design"
+      ]
+    },
+    {
+      "id": "cafe",
+      "name": "Example cafeteria entrance",
+      "kind": "entrance",
+      "position_m": [
+        80,
+        0
+      ],
+      "source_ids": [
+        "synthetic_design"
+      ]
+    },
+    {
+      "id": "ramp",
+      "name": "Example ramp junction",
+      "kind": "junction",
+      "position_m": [
+        40,
+        40
+      ],
+      "source_ids": [
+        "synthetic_design"
+      ]
+    },
+    {
+      "id": "library",
+      "name": "Example library entrance",
+      "kind": "entrance",
+      "position_m": [
+        80,
+        40
+      ],
+      "source_ids": [
+        "synthetic_design"
+      ]
+    },
+    {
+      "id": "parking",
+      "name": "Example parking",
+      "kind": "parking",
+      "position_m": [
+        120,
+        40
+      ],
+      "source_ids": [
+        "synthetic_design"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "gate_junction",
+      "name": "Gate Junction",
+      "from": "gate",
+      "to": "junction",
+      "distance_m": 40,
+      "stairs": false,
+      "accessibility": "unknown",
+      "source_ids": [
+        "synthetic_design"
+      ]
+    },
+    {
+      "id": "junction_cafe",
+      "name": "Junction Cafe",
+      "from": "junction",
+      "to": "cafe",
+      "distance_m": 40,
+      "stairs": false,
+      "accessibility": "unknown",
+      "source_ids": [
+        "synthetic_design"
+      ]
+    },
+    {
+      "id": "junction_ramp",
+      "name": "Junction Ramp",
+      "from": "junction",
+      "to": "ramp",
+      "distance_m": 40,
+      "stairs": false,
+      "accessibility": "unknown",
+      "source_ids": [
+        "synthetic_design"
+      ]
+    },
+    {
+      "id": "ramp_library",
+      "name": "Ramp Library",
+      "from": "ramp",
+      "to": "library",
+      "distance_m": 40,
+      "stairs": false,
+      "accessibility": "unknown",
+      "source_ids": [
+        "synthetic_design"
+      ]
+    },
+    {
+      "id": "cafe_library_stairs",
+      "name": "Cafe Library Stairs",
+      "from": "cafe",
+      "to": "library",
+      "distance_m": 40,
+      "stairs": true,
+      "accessibility": "not_step_free",
+      "source_ids": [
+        "synthetic_design"
+      ]
+    },
+    {
+      "id": "library_parking",
+      "name": "Library Parking",
+      "from": "library",
+      "to": "parking",
+      "distance_m": 40,
+      "stairs": false,
+      "accessibility": "unknown",
+      "source_ids": [
+        "synthetic_design"
+      ]
+    },
+    {
+      "id": "ramp_parking",
+      "name": "Ramp Parking",
+      "from": "ramp",
+      "to": "parking",
+      "distance_m": 90,
+      "stairs": false,
+      "accessibility": "unknown",
+      "source_ids": [
+        "synthetic_design"
+      ]
+    }
+  ],
+  "buildings": [
+    {
+      "id": "demo_building",
+      "name": "Example building",
+      "footprint_m": [
+        [
+          10,
+          12
+        ],
+        [
+          30,
+          12
+        ],
+        [
+          30,
+          30
+        ],
+        [
+          10,
+          30
+        ]
+      ],
+      "height_m": 12,
+      "source_ids": [
+        "synthetic_design"
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "id": "demo_gate_parking",
+      "start": "gate",
+      "goal": "parking"
+    }
+  ]
+}
