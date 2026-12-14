@@ -1,0 +1,126 @@
+# Smart Campus Navigator — Member 1 backend
+
+Air University AI Lab, Group 01. Member 1 implements the weighted walking graph,
+five search algorithms, admissible heuristic, goal-based agent, path closures,
+stair filtering and backend tests. This branch contains the backend handoff;
+measured campus data, benchmarking and the final frontend have separate owners.
+
+## Install and run
+
+Use Python 3.12 for team integration. The existing implementation is also
+compatible with Python 3.9+, which is the environment verified during development.
+Run commands from the repository root:
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip setuptools
+python -m pip install -e '.[test]'
+python -m pytest tests/test_algorithms.py tests/test_core.py tests/test_data.py tests/test_cli.py -q
+```
+
+The backend has no third-party runtime dependencies. Pytest is a test dependency;
+plotting libraries are optional and unnecessary for these commands.
+
+```sh
+python -m cli --dataset data/examples/synthetic_demo.json \
+  --start gate --goal parking --algorithm all
+python -m cli --dataset data/examples/synthetic_demo.json \
+  --start gate --goal parking --algorithm bidirectional --block library_parking
+```
+
+The installed `smart-navigator` command accepts the same arguments. Repeat
+`--block EDGE_ID` for multiple closures; `--avoid-stairs` removes stair edges.
+Routing exit codes: `0` found, `1` unreachable, `2` invalid input. Without route
+arguments, the CLI validates the campus catalog; `--require-ready` additionally
+checks assignment counts, connectivity and collected status.
+
+## Python interface
+
+```python
+from core.agent import NavigationAgent
+from core.data_loader import load_campus
+
+campus = load_campus('data/examples/synthetic_demo.json')
+agent = NavigationAgent(campus)
+result = agent.plan('gate', 'parking', algorithm='bidirectional')
+assert result.found and result.distance_m == 160
+print(result.path)
+print(result.to_dict())
+```
+
+Integrators may also use `from algorithms import search` with the same arguments:
+`search(campus, start, goal, algorithm='astar', blocked_edges=(), avoid_stairs=False)`.
+The result is the shared `SearchResult`; the agent never imports the frontend.
+
+## Modules
+
+```text
+algorithms/                 BFS, DFS, UCS, A*, weighted bidirectional Dijkstra
+  _common.py                Shared parent reconstruction and priority search
+  search.py                 Stable search facade
+core/
+  graph.py                  Campus / WeightedGraph and undirected adjacency
+  data_loader.py            JSON validation, campus and catalog loading
+  coordinates.py            Local (x, y, z) positions and geographic conversion
+  heuristics.py             Straight-line heuristic factory
+  accessibility.py          Temporary closures and stair filtering
+  agent.py                  NavigationAgent orchestration
+  result.py                 SearchResult and JSON-ready serialization
+  errors.py                 DatasetError (a ValueError subtype)
+cli.py                      Validation and route-search command line
+data/                      Synthetic example and empty campus templates
+tests/                     Algorithm, core, dataset and CLI tests
+docs/                      Dataset format, API, handoff and chunk plan
+```
+
+## Guarantees and limits
+
+| Algorithm key | Guarantee on a validated campus graph |
+| --- | --- |
+| `bfs` | Fewest connections, not necessarily minimum distance |
+| `dfs` | A route if reachable; no optimality guarantee |
+| `ucs` | Minimum weighted distance |
+| `astar` | Minimum distance with the validated Euclidean lower bound |
+| `bidirectional` | Minimum weighted distance using bidirectional Dijkstra |
+
+The graph is undirected with strictly positive finite distances. Weighted
+bidirectional search uses two heaps and a frontier lower-bound termination rule;
+it does not stop at the first meeting. Nodes may carry `elevation_m` and `floor`.
+The loader checks edge costs against 3D straight-line distances before A* runs.
+
+On the supplied synthetic query, UCS/A*/bidirectional return **160 m over four
+connections**, while BFS returns **170 m over three connections**. These are
+fixture correctness examples, not real-campus measurements or performance claims.
+
+Known but unreachable endpoints return `found=False`, empty paths and null
+cost/hop values. Unknown endpoints, algorithms or closures raise errors. Filters
+apply per request without changing the dataset. Avoiding stairs alone does not
+certify wheelchair accessibility.
+
+## Current handoff status
+
+- Chunks 1 and 2 are implemented: graph/validation and the complete search engine.
+- The tests cover all synthetic endpoint pairs, independent weighted/hop reference
+  costs, varied graphs, bidirectional stopping, closures, stairs, invalid input,
+  unreachable goals, elevations and the CLI.
+- E-9 and H-11 are separate empty collection templates. The demo is invented and
+  intentionally below the assignment minimums.
+- CSV ingestion and automatic dataset origin metadata are not implemented yet.
+  The geographic conversion helper exists but is not called automatically by
+  the JSON loader. Real-data alignment and validation remain pending.
+- Repeated runtime measurements, peak memory measurements and charts belong to
+  Member 3. No experimental benchmark results are claimed here.
+- The optional UI/3D prototype may exist locally but is not part of Member 1's
+  documentation chunk and is not required to run the backend.
+
+Start with the [team handoff](docs/backend-handoff.md), then use the
+[API and metric definitions](docs/search.md), [dataset format](docs/dataset-format.md)
+and [Member 1 chunk plan](docs/backend-chunks.md).
+
+The final submission requires the team's real dataset, evaluation, IEEE LaTeX
+report and citations. Member 1 owns related work, AI methodology and backend
+implementation sections, with shared abstract/conclusion and ethics duties.
+Code and documentation were prepared with Codex assistance; declare this in the
+report and ensure each member understands the implementation for the viva.
+Use genuine individual commits. The user handles all pushes and final merges.

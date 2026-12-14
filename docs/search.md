@@ -1,7 +1,8 @@
 # Search algorithms and result contract
 
 All implementations use the standard library only: `deque` for BFS, an explicit
-stack for DFS, and `heapq` for UCS/A*/bidirectional Dijkstra. No library shortest-path function is used.
+stack for DFS, and `heapq` for UCS/A*/bidirectional Dijkstra.
+No library shortest-path function is used.
 UCS and A* share priority-queue relaxation code; UCS has a zero heuristic.
 
 ## Python API
@@ -38,7 +39,8 @@ It cleans stale heap entries before reading frontier minima and stops only when
 A first meeting is only a candidate. The route joins the two parent chains.
 This replaces the prototype's hop-based bidirectional BFS.
 
-A* uses Euclidean distance in local 3D metre coordinates (`elevation_m` defaults to zero).
+A* uses Euclidean distance in local 3D metre coordinates
+(`elevation_m` defaults to zero).
 The loader checks each edge against endpoint straight-line distance (within its
 numeric tolerance); this gives the heuristic its lower-bound property, subject
 to normal floating-point rounding. Removing edges for closures or stairs keeps
@@ -67,8 +69,8 @@ times naturally vary. DFS uses a stack, so it does not depend on recursion depth
 Goal pops that return immediately are not expansions. Bidirectional search
 counts neighbor examination in each direction; a node examined from both sides
 counts twice. Dijkstra expands one settled node at a time, rather than BFS
-layers. These definitions should accompany future
-comparison tables rather than treating all counts as unique visited nodes.
+layers. Include these definitions with comparison tables instead of treating
+all counts as unique visited nodes.
 
 For start equal to goal, `found=True`, `path=(start,)`, distance and hops are zero,
 and no nodes are expanded. For an unreachable goal, both route tuples are empty
@@ -104,7 +106,7 @@ JSON output, exit codes and repeated closure options.
 - `core/result.py`: shared immutable result type; `core/errors.py`: dataset errors.
 
 `algorithms.search` remains the UI/CLI-compatible search facade.
-The old package tree is removed; the UI and CLI now import the top-level modules. The preferred backend API is:
+The UI and CLI import the top-level modules. The preferred backend API is:
 
 ```python
 from core.agent import NavigationAgent
@@ -119,8 +121,14 @@ The low-level functions accept a validated undirected adjacency dictionary and
 return `(path_nodes, path_edge_ids, expanded_order)`. They assume known endpoints
 and valid positive costs. Use the agent for input checks and SearchResult output.
 
-Run the backend and CLI tests with `python -m pytest tests/test_algorithms.py
- tests/test_core.py tests/test_data.py tests/test_cli.py`. Install `.[test,ui]`
-and run `python -m pytest` for the UI compatibility tests as well. Runtime
-benchmarking remains Member 3's responsibility. Python 3.12 is the agreed project
-target; this code also retains compatibility with the existing 3.9 environment.
+Run the backend and CLI tests from the repository root:
+
+```sh
+python -m pytest tests/test_algorithms.py tests/test_core.py tests/test_data.py tests/test_cli.py -q
+```
+
+Backend setup needs `.[test]` only. The optional local frontend and its UI tests
+are outside Member 1's documentation commit. Runtime benchmarking remains Member
+3's responsibility. Python 3.12 is the agreed project target; the existing 3.9
+environment is also supported. See [the team handoff](backend-handoff.md) for
+integration boundaries and remaining work.
