@@ -16,7 +16,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip setuptools
 python -m pip install -e '.[test]'
-python -m pytest tests/test_algorithms.py tests/test_core.py tests/test_data.py tests/test_csv_loader.py tests/test_alignment.py tests/test_accessibility.py tests/test_cli.py -q
+python -m pytest tests/test_algorithms.py tests/test_core.py tests/test_data.py tests/test_csv_loader.py tests/test_alignment.py tests/test_accessibility.py tests/test_integration.py tests/test_cli.py -q
 ```
 
 The backend has no third-party runtime dependencies. Pytest is a test dependency;
@@ -71,6 +71,7 @@ core/
   heuristics.py             Straight-line heuristic factory
   accessibility.py          Temporary closures and stair filtering
   agent.py                  NavigationAgent orchestration
+  integration.py            Detached route geometry, request context and evaluation record
   result.py                 SearchResult and JSON-ready serialization
   errors.py                 DatasetError (a ValueError subtype)
 cli.py                      Validation and route-search command line
@@ -143,6 +144,12 @@ checks, thresholds and the real-data handoff checklist.
 
 See [accessibility and replanning](docs/accessibility-replanning.md) for the two
 policies, synthetic closure/reopening scenarios, error behavior and CLI examples.
+
+For Member 3/4 consumers, `core.integration.plan_route()` returns the original
+result plus copied 3D/model geometry, closure/policy context and a flat evaluation
+row. It does not run benchmarks or measure memory. See
+[backend integration](docs/backend-integration.md) for the versioned envelope,
+error/no-route behavior, timing boundaries and acceptance checks.
 
 Start with the [team handoff](docs/backend-handoff.md), then use the
 [API and metric definitions](docs/search.md), [dataset format](docs/dataset-format.md)

@@ -34,6 +34,16 @@ assert 'library_parking' not in result.edge_ids
 payload = result.to_dict()
 ```
 
+## Optional consumer envelope
+
+`core.integration.plan_route()` accepts the same request options and produces a
+single JSON-ready envelope with the original result, campus/policy context,
+detached local/model route coordinates, per-edge segments and an evaluation row.
+It snapshots generator closures once. Empty geometry represents no-route output;
+model alignment is explicit and never changes graph costs. Memory is unmeasured.
+See [backend integration](backend-integration.md) for the complete schema and
+acceptance checks. Consumers can keep using NavigationAgent.plan directly.
+
 ## Shared contract
 
 `plan(start, goal, *, algorithm='astar', blocked_edges=(), avoid_stairs=False, require_step_free=False)`
@@ -171,7 +181,7 @@ with Member 4 rather than including those files in this documentation commit.
 Run from the repository root after installing `.[test]`:
 
 ```sh
-python -m pytest tests/test_algorithms.py tests/test_core.py tests/test_data.py tests/test_csv_loader.py tests/test_alignment.py tests/test_accessibility.py tests/test_cli.py -q
+python -m pytest tests/test_algorithms.py tests/test_core.py tests/test_data.py tests/test_csv_loader.py tests/test_alignment.py tests/test_accessibility.py tests/test_integration.py tests/test_cli.py -q
 python -m cli --dataset data/examples/synthetic_demo.json --start gate --goal parking --algorithm all
 ```
 

@@ -13,45 +13,41 @@ frontend files are not accidentally included in backend work.
 | 3 | Backend-only README, team handoff, delivery plan and API documentation review | Committed and pushed |
 | 4 | CSV ingestion, source/origin metadata and CSV validation tests | Committed and pushed; confirm contract with Member 2 |
 | 5 | Alignment transforms, coordinate/model/floor audits and synthetic rehearsal | Committed and pushed: `8b9a838`; real-data sign-off pending |
-| 6 | Accessibility, closures and repeated replanning | Reviewed/tested on synthetic data; prepared locally; real-data verification pending |
-| 7 | Backend integration verification with Members 3 and 4 | Synthetic contract tested; team integration pending |
+| 6 | Accessibility, closures and repeated replanning | Committed and pushed: `a77b678`; real-data verification pending |
+| 7 | Backend consumer adapter and integration verification | Prepared locally; synthetic contracts checked; actual team-module acceptance pending |
 | 8 | Member 1 report sections and shared contributions | Not drafted here |
 | 9 | Final backend validation, viva preparation and reviewed merge | Final stage |
 
 The local history was restarted earlier with a shared initialization commit for
-`main` and `Daniyal`. The user has already published chunks 1–5 on the new
+`main` and `Daniyal`. The user has already published chunks 1–6 on the new
 history. Subsequent chunk pushes are normal pushes; do not repeat the historical
 force-with-lease replacement procedure. Earlier Git metadata and working files
 were backed up outside the repository before that reset.
 
-## Chunk 6: exact review and commit scope
+## Chunk 7: exact review and commit scope
 
-This chunk reviews filtering and replanning with synthetic data. The existing
-UI defaults remain compatible; real accessibility evidence is still pending.
+This chunk prepares Member 1's evaluation/rendering handoff. It does not claim
+completed benchmarks, GLB conversion, real-data accuracy or final UI integration.
 
-- `core/accessibility.py`: validated request flags/closures, per-call edge filtering
-  and optional declared-step-free policy.
-- `core/graph.py`, `core/agent.py`, `algorithms/search.py`: compatible keyword
-  propagation and clear invalid algorithm/endpoint errors.
-- `cli.py`: --require-step-free routing option.
-- `data/examples/synthetic_accessibility.json`, `tests/test_accessibility.py`:
-  fictitious access statuses, closures, restoration, independent reference tests.
-- README/API/handoff/data-format/chunk updates and the new policy documentation.
+- `core/integration.py`: one-plan envelope with request context, copied route
+  geometry/model transform, original result and flat evaluation record.
+- `core/accessibility.py`: shared closure normalization so generator inputs can
+  be consumed once without losing policy context. Existing behavior is retained.
+- `tests/test_integration.py`: backend consumer-contract checks without UI imports.
+- `docs/backend-integration.md`, README/API/handoff/chunk documentation updates.
 
 ```sh
-.venv/bin/python -m pytest tests/test_algorithms.py tests/test_core.py tests/test_data.py tests/test_csv_loader.py tests/test_alignment.py tests/test_accessibility.py tests/test_cli.py -q
+.venv/bin/python -m pytest tests/test_algorithms.py tests/test_core.py tests/test_data.py tests/test_csv_loader.py tests/test_alignment.py tests/test_accessibility.py tests/test_integration.py tests/test_cli.py -q
 
-git add core/accessibility.py core/graph.py core/agent.py algorithms/search.py cli.py
-git add data/examples/synthetic_accessibility.json tests/test_accessibility.py
-git add README.md docs/accessibility-replanning.md docs/search.md docs/backend-handoff.md
-git add docs/dataset-format.md docs/backend-chunks.md
+git add core/integration.py core/accessibility.py tests/test_integration.py
+git add docs/backend-integration.md README.md docs/backend-handoff.md docs/search.md docs/backend-chunks.md
 git diff --cached --stat
 git diff --cached
 ```
 
-Suggested message: `Review accessibility policies and harden closure replanning`.
-The user reviews, commits and pushes when ready. Preparation does not stage,
-commit or push. The UI prototype remains outside this commit set.
+Suggested message: `Add backend integration envelope and consumer contract tests`.
+The user reviews, commits and pushes when ready. No preparation step stages,
+commits or pushes automatically. Local frontend files remain outside this set.
 
 ## Boundaries for later chunks
 
@@ -64,9 +60,10 @@ commit or push. The UI prototype remains outside this commit set.
    step-free policy, closures/restoration, isolated agents and no-route handling.
    Member 2 must still verify actual stairs/access evidence; no physical access
    certification is claimed.
-7. Check evaluation/frontend adapters against SearchResult and metric boundaries.
-   Member 3 owns repeated benchmarks and the mandatory 2D visualization; Member 4
-   owns Blender/GLB/Trimesh and frontend integration.
+7. Implemented on synthetic fixtures: detached geometry/context/evaluation adapter
+   and backend consumer-contract tests. Actual acceptance with Members 3/4 and real
+   data remains pending. Member 3 owns repeated benchmarks, memory and the mandatory
+   2D graph; Member 4 owns Blender/GLB/Trimesh and frontend integration.
 8. Write related work, AI methodology and backend implementation. Contribute to
    shared abstract/conclusion and ethics sections; cite sources, disclose AI
    assistance and record actual contributions.
