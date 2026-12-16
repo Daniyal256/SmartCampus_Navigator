@@ -1,0 +1,25 @@
+% Shared-section contributions. Reconcile with the team's actual final results.
+\newcommand{\MemberOneAbstractDraft}{%
+This project develops a goal-based walking-route planner for a campus navigation
+application. The backend represents locations and walkways as a positive-weight
+undirected graph and implements breadth-first search, depth-first search,
+uniform-cost search, A*, and weighted bidirectional Dijkstra from scratch in
+Python. A common result interface supports route visualization and subsequent
+algorithm evaluation. Temporary closures and explicit accessibility policies
+filter the graph before each planning request. JSON and CSV ingestion, coordinate
+validation, model-alignment checks, and synthetic integration tests prepare the
+engine for team integration. Verification currently uses invented datasets;
+measured campus acceptance, comparative performance experiments, and final
+model/frontend integration remain separate team deliverables.}
+
+\newcommand{\MemberOneConclusionDraft}{%
+The Member 1 backend provides reproducible graph loading, five search methods,
+route-cost reporting, input validation, request-local filtering, and an
+integration contract for evaluation and rendering. Synthetic tests exercise
+weighted optimality, closures, accessibility declarations, floors, alignment,
+and consumer serialization. These results establish software behavior on the
+supplied fixtures rather than accuracy on a surveyed campus. The remaining
+team acceptance work is to validate measured coordinates and walkways, check
+independent model control points, collect comparative runtime and memory results,
+and verify the integrated application. Future extensions may support richer
+path geometry and independently assessed accessibility attributes.}

@@ -1,0 +1,173 @@
+% Member 1's contribution: integrate into the team's IEEE conference report.
+% This file contains sections only; it is not the complete 8--15-page report.
+\section{Related Work}
+Classical goal-based agents solve problems by selecting actions that lead from
+an initial state to a goal. Search methods differ in their frontier strategy
+and the information used to select the next state~\cite{russell2020aima}.
+For this project, locations are states, directly walkable connections are
+transitions, and the requested destination defines the goal. Learning a model
+from training examples is not required for this formulation.
+
+Dijkstra's work provides the classical basis for shortest-path search with
+nonnegative costs~\cite{dijkstra1959}. The implemented uniform-cost search uses
+accumulated walking distance as its priority. Hart, Nilsson, and Raphael
+established the formal basis of heuristic minimum-cost search~\cite{hart1968astar};
+our A* implementation adds an admissible geometric estimate to accumulated cost.
+Breadth-first and depth-first search provide contrasting uninformed approaches.
+The project implements these methods itself rather than calling a graph
+library's search routine. The application-specific contribution is the campus
+data contract, filtering logic, coordinate checks, and integration of these
+classical methods, rather than a new shortest-path algorithm.
+
+\section{AI Methodology}
+\subsection{Weighted Walking Graph}
+The campus is represented as an undirected graph $G=(V,E)$, with locations
+$v\in V$ and explicitly walkable connections $e\in E$. Each edge has a finite
+positive distance $w(e)$ in metres. A route
+$P=(v_0,v_1,\ldots,v_k)$ has cost
+\begin{equation}
+ C(P)=\sum_{i=0}^{k-1}w(v_i,v_{i+1}).
+\end{equation}
+Entrances, junctions, path bends, and floor-transition endpoints must be modeled
+explicitly. Geometric proximity alone does not create a connection. Each physical
+walkway is stored once; adjacency construction supplies both traversal directions.
+The loader rejects self-loops, duplicate undirected pairs, invalid references,
+and nonpositive distances. E-9 and H-11 remain separate graphs and coordinate
+frames. Their supplied real-campus files are collection templates, not verified
+maps. The project's required location, connection, and query minimums still
+need the team's measured dataset.
+
+\subsection{Search Strategies}
+Breadth-first search (BFS) uses a FIFO queue and discovers each node once. It
+minimizes the number of connections, which can differ from minimum walking
+distance when edge weights vary. Depth-first search (DFS) uses an explicit
+stack and returns a route if the destination is reachable; it has no shortest
+route guarantee. The iterative implementation avoids dependence on Python's
+recursion limit.
+
+Uniform-cost search (UCS) uses a minimum heap ordered by accumulated cost $g(n)$.
+A cheaper discovered route updates a node's cost and parent. Obsolete heap
+entries are ignored. The goal is accepted when selected from the heap, rather
+than when first discovered. A* uses the same relaxation mechanism, ordered by
+$f(n)=g(n)+h(n)$. Deterministic insertion counters resolve heap ties, while parent
+maps reconstruct node IDs and edge IDs. Equal-cost routes can have different
+node sequences without violating optimality.
+
+Weighted bidirectional Dijkstra runs cost-ordered searches from the source and
+destination. It keeps the best complete route cost $\mu$ found so far. Before
+reading frontier minima, it removes stale and already settled heap entries.
+Search terminates when the sum of the two valid frontier lower bounds is at
+least $\mu$, or when a frontier is exhausted. A first meeting is only a candidate;
+returning immediately could select a more expensive route. Two parent chains
+are joined to reconstruct the selected route. The implementation assumes the
+validated positive-weight undirected campus graph.
+
+\subsection{Admissible Three-Dimensional Heuristic}
+For a goal $g$, A* uses local metric coordinates $p(n)=(x_n,y_n,z_n)$:
+\begin{equation}
+ h(n)=\|p(n)-p(g)\|_2.
+\end{equation}
+The loader checks that every edge satisfies
+$w(u,v)\geq\|p(u)-p(v)\|_2$, subject to floating-point tolerance.
+For any route from $n$ to $g$, the triangle inequality makes the sum of these
+geometric segment lengths at least $h(n)$. Since each walking weight is at
+least its segment length, $h(n)$ is a lower bound on remaining route cost.
+The same argument gives consistency:
+$h(u)\leq w(u,v)+h(v)$. Removing edges for a closure or accessibility policy
+preserves this lower bound. Invalid measurements are reported rather than
+silently increasing weights or changing coordinates to make a check pass.
+
+\subsection{Closures and Accessibility Policies}
+A planning request supplies its complete set of blocked edge IDs. The backend
+validates these IDs and creates a fresh filtered adjacency map, removing each
+blocked connection in both directions. No closure state is retained between
+requests. Reopening a path means omitting its ID from the next request.
+Repeated planning does not mutate campus data or earlier results.
+
+Stair avoidance removes edges explicitly marked as stairs. Non-stair paths
+with unknown accessibility remain available under this policy. An optional
+stricter policy permits only non-stair edges declared step-free in the dataset.
+That declaration is not verified by the algorithm. Neither mode independently
+establishes wheelchair usability, lift availability, ramp gradients, or entrance
+width. These require evidence from the data-collection team.
+
+\section{Backend Implementation}
+The core uses Python's standard library: dictionaries and sets for graph state,
+\texttt{deque} for BFS, and \texttt{heapq} for weighted search~\cite{python312library}. Individual algorithm
+modules remain separate from loading, coordinates, heuristics, filtering, and
+agent orchestration. The goal-based agent validates endpoint and algorithm
+requests, prepares the filtered graph and positions, selects search, and returns
+an immutable result. Unknown locations or closures produce explicit errors.
+A valid unreachable query returns an empty route and null cost; an identical
+start and destination returns a one-node, zero-cost route.
+
+JSON files and CSV bundles normalize to the same campus contract. A CSV bundle
+contains metadata, locations, connections, and test queries. Validation covers
+headers, required cells, numeric finiteness, booleans, source references, stable
+IDs, duplicate connections, and endpoint membership. Per-row provenance or
+explicit metadata defaults identify measurement sources. Geographic CSV input
+requires a documented origin and is projected to local metres using a
+campus-scale equirectangular approximation. This helper does not survey paths
+or infer indoor positions. Floor labels require metric elevations and explicit
+vertical connections.
+
+The coordinate audit checks geographic/local residuals, floor transitions,
+connectivity, and declared graph-to-model anchors. A reversible scale, Z-axis
+rotation, and translation maps route geometry into a declared model frame.
+These transformations do not change graph coordinates or route weights. Missing
+control points and sparse coverage are review warnings. Independent landmarks,
+units, axes, tolerances, and measurement uncertainty must be confirmed before
+claiming alignment to real campus geometry.
+
+The integration adapter derives request context, route coordinates, per-edge
+segments, the original search result, and an evaluation record from one planning
+call. Model coordinates are exported only when a transform is declared. Empty
+geometry enables consumers to clear stale highlights after a no-route result.
+Search timing covers search, tracing, and reconstruction, excluding loading,
+filter preparation, transforms, and serialization. Memory remains explicitly
+unmeasured in the adapter; Member 3 must perform separate peak-allocation tests.
+Member 4 owns model loading and the final frontend.
+
+\section{Backend Verification and Evaluation Boundary}
+The test suite runs through pytest~\cite{pytest84} or the standard-library
+unittest runner. Backend tests use an independent test-only Floyd--Warshall reference for weighted
+costs and minimum hop counts. They examine all endpoint pairs on supplied
+fixtures and varied seeded graphs. Additional cases cover the bidirectional
+termination bound, stale priorities, invalid requests, closures in both
+directions, reopening, separate agents, inaccessible alternatives, CSV/JSON
+parity, elevations, transforms, and integration serialization. These checks
+verify behavior on synthetic data rather than experimental performance on
+measured campus routes.
+
+Known fixture routes illustrate why the objective matters. On the six-location
+example, BFS returns 170~m using three connections; UCS, A*, and weighted
+bidirectional Dijkstra return 160~m using four. A separate floor fixture provides
+28~m via stairs and 30~m with stair avoidance. These are designed correctness
+cases, not reported campus measurements or timing/memory findings.
+
+The team still needs at least ten representative real-data queries across all
+five algorithms, consistent expansion counts, repeated timing measurements,
+peak Python-allocation measurements, and comparison tables and plots. Nodes
+expanded means neighbor-processing events; bidirectional work is counted per
+direction rather than as unique locations. Timing boundaries must be stated,
+and peak Python allocation must not be described as total process memory.
+Member 3 owns this experimental evaluation; no benchmark results are fabricated
+in the Member 1 contribution.
+
+\section{Ethical Considerations and Contribution Disclosure}
+For both the Pakistani campus context and broader navigation applications, the
+published graph should cover public locations and exclude restricted or
+security-sensitive areas. Collection should avoid names, device tracking, and
+other unnecessary personal information. Map attribution, observation dates,
+uncertainty, and actual walking access should be documented. Incomplete access
+data can disadvantage users with mobility needs; unclear or unverified status
+must remain visible rather than being presented as a safety guarantee.
+
+Member 1's contribution covers graph loading, five search implementations,
+heuristics, agent behavior, filtering, backend tests, coordinate audits, and the
+consumer integration contract. The planned workload percentage is not a claim
+of independently assessed grades or completed contributions by teammates.
+Codex assistance was used in implementation, tests, and documentation. The group
+must disclose this assistance and each member must understand the code for the
+individual viva. Real mapping, final evaluation, model/frontend work, and the
+combined report retain their assigned team owners.

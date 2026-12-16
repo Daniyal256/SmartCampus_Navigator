@@ -198,3 +198,13 @@ and the assigned report sections. Campus mapping, full evaluation, Blender
 modeling and the final frontend are not claimed complete. Keep data collection
 ethical, exclude restricted locations and personal information, and declare AI
 assistance in the final report. Every member must understand the whole project.
+
+## Final Member 1 package
+
+The backend implementation and synthetic verification are complete. Final
+acceptance records and the remaining team inputs are in
+[Member 1 final handoff](member1-final-handoff.md). Use
+`python scripts/verify_backend.py` to reproduce the backend checks. The
+[LaTeX source contribution](../report/README.md) and [viva guide](member1-viva.md)
+complete Member 1's preparation; final team report/data/model acceptance remains
+conditional on actual inputs and results.

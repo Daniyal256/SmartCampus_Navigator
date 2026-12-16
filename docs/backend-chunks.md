@@ -14,40 +14,48 @@ frontend files are not accidentally included in backend work.
 | 4 | CSV ingestion, source/origin metadata and CSV validation tests | Committed and pushed; confirm contract with Member 2 |
 | 5 | Alignment transforms, coordinate/model/floor audits and synthetic rehearsal | Committed and pushed: `8b9a838`; real-data sign-off pending |
 | 6 | Accessibility, closures and repeated replanning | Committed and pushed: `a77b678`; real-data verification pending |
-| 7 | Backend consumer adapter and integration verification | Prepared locally; synthetic contracts checked; actual team-module acceptance pending |
-| 8 | Member 1 report sections and shared contributions | Not drafted here |
-| 9 | Final backend validation, viva preparation and reviewed merge | Final stage |
+| 7 | Backend consumer adapter and integration verification | Committed and pushed: `6e2a617`; actual team-module acceptance pending |
+| 8 | Member 1 report sections and shared contributions | LaTeX source and checked references prepared locally; team assembly pending |
+| 9 | Final backend validation and viva/handoff package | Verified on synthetic data; user publication and final team merge pending |
 
 The local history was restarted earlier with a shared initialization commit for
-`main` and `Daniyal`. The user has already published chunks 1–6 on the new
+`main` and `Daniyal`. The user has already published chunks 1–7 on the new
 history. Subsequent chunk pushes are normal pushes; do not repeat the historical
 force-with-lease replacement procedure. Earlier Git metadata and working files
 were backed up outside the repository before that reset.
 
-## Chunk 7: exact review and commit scope
+## Chunk 8: report contribution
 
-This chunk prepares Member 1's evaluation/rendering handoff. It does not claim
-completed benchmarks, GLB conversion, real-data accuracy or final UI integration.
-
-- `core/integration.py`: one-plan envelope with request context, copied route
-  geometry/model transform, original result and flat evaluation record.
-- `core/accessibility.py`: shared closure normalization so generator inputs can
-  be consumed once without losing policy context. Existing behavior is retained.
-- `tests/test_integration.py`: backend consumer-contract checks without UI imports.
-- `docs/backend-integration.md`, README/API/handoff/chunk documentation updates.
+Files in `report/` contain Member 1's LaTeX sections, shared abstract/conclusion
+drafts, a BibTeX database and a standalone IEEE preview wrapper. Review this
+material before copying it into the team's full report. Synthetic verification
+is not presented as measured-campus evaluation or another member's work.
 
 ```sh
-.venv/bin/python -m pytest tests/test_algorithms.py tests/test_core.py tests/test_data.py tests/test_csv_loader.py tests/test_alignment.py tests/test_accessibility.py tests/test_integration.py tests/test_cli.py -q
-
-git add core/integration.py core/accessibility.py tests/test_integration.py
-git add docs/backend-integration.md README.md docs/backend-handoff.md docs/search.md docs/backend-chunks.md
+git add report/README.md report/member1-sections.tex report/member1-shared-drafts.tex
+git add report/member1-references.bib report/member1-preview.tex
 git diff --cached --stat
 git diff --cached
+git commit -m "Add Member 1 IEEE report contribution"
 ```
 
-Suggested message: `Add backend integration envelope and consumer contract tests`.
-The user reviews, commits and pushes when ready. No preparation step stages,
-commits or pushes automatically. Local frontend files remain outside this set.
+## Chunk 9: final verification and handoff
+
+```sh
+.venv/bin/python scripts/verify_backend.py
+
+git add .gitignore scripts/verify_backend.py
+git add docs/member1-final-handoff.md docs/member1-viva.md
+git add README.md docs/backend-handoff.md docs/backend-chunks.md
+git diff --cached --stat
+git diff --cached
+git commit -m "Finalize Member 1 backend verification and handoff"
+git push origin Daniyal
+```
+
+Only the user runs these Git commands. Both commits may be pushed together or
+individually. Do not stage frontend files or generated report PDFs. The final
+main merge should wait for actual team integration and measured-data acceptance.
 
 ## Boundaries for later chunks
 
@@ -64,12 +72,12 @@ commits or pushes automatically. Local frontend files remain outside this set.
    and backend consumer-contract tests. Actual acceptance with Members 3/4 and real
    data remains pending. Member 3 owns repeated benchmarks, memory and the mandatory
    2D graph; Member 4 owns Blender/GLB/Trimesh and frontend integration.
-8. Write related work, AI methodology and backend implementation. Contribute to
-   shared abstract/conclusion and ethics sections; cite sources, disclose AI
-   assistance and record actual contributions.
-9. Run the final backend checks on the real dataset, review documentation and
-   prepare for the viva. Merge reviewed work into `main` only when the team is
-   ready; do not include unrelated frontend changes in a backend commit.
+8. Prepared: Member 1 LaTeX report sections, shared abstract/conclusion drafts,
+   ethics/contribution disclosure and checked references. Integrate/reconcile with
+   the team report and actual results before final submission.
+9. Completed on synthetic data: final verification command, supported-Python
+   checks, handoff record and viva preparation. Real-data rerun and final main
+   merge remain conditional on the team being ready.
 
 ## Preserve the local integration prototype
 
