@@ -12,45 +12,46 @@ frontend files are not accidentally included in backend work.
 | 2 | Five algorithms, weighted bidirectional Dijkstra, navigation agent, CLI, backend tests and API documentation | Committed and pushed: `692818a` |
 | 3 | Backend-only README, team handoff, delivery plan and API documentation review | Committed and pushed |
 | 4 | CSV ingestion, source/origin metadata and CSV validation tests | Committed and pushed; confirm contract with Member 2 |
-| 5 | Alignment transforms, coordinate/model/floor audits and synthetic rehearsal | Prepared locally; real-data sign-off pending Member 2/4 inputs |
-| 6 | Accessibility/replanning review using the real graph | Existing filters implemented; real-data verification pending |
+| 5 | Alignment transforms, coordinate/model/floor audits and synthetic rehearsal | Committed and pushed: `8b9a838`; real-data sign-off pending |
+| 6 | Accessibility, closures and repeated replanning | Reviewed/tested on synthetic data; prepared locally; real-data verification pending |
 | 7 | Backend integration verification with Members 3 and 4 | Synthetic contract tested; team integration pending |
 | 8 | Member 1 report sections and shared contributions | Not drafted here |
 | 9 | Final backend validation, viva preparation and reviewed merge | Final stage |
 
 The local history was restarted earlier with a shared initialization commit for
-`main` and `Daniyal`. The user has already published chunks 1–4 on the new
+`main` and `Daniyal`. The user has already published chunks 1–5 on the new
 history. Subsequent chunk pushes are normal pushes; do not repeat the historical
 force-with-lease replacement procedure. Earlier Git metadata and working files
 were backed up outside the repository before that reset.
 
-## Chunk 5: exact review and commit scope
+## Chunk 6: exact review and commit scope
 
-This chunk prepares real-data checks using invented data; it does not claim that
-real coordinates, a survey or a Blender model have been aligned or verified.
+This chunk reviews filtering and replanning with synthetic data. The existing
+UI defaults remain compatible; real accessibility evidence is still pending.
 
-- `core/alignment.py`, `core/validation.py`: explicit transform and audit report.
-- `core/data_loader.py`, `core/csv_loader.py`: optional origin, alignment metadata
-  and floor-connection type validation, preserving existing data contracts.
-- `cli.py`: JSON audit output and explicit tolerances.
-- `data/examples/synthetic_alignment.json`, `tests/test_alignment.py`: synthetic
-  control points, stairs/ramp floor connections and regression tests.
-- README and alignment/data/API/handoff/chunk documentation updates.
+- `core/accessibility.py`: validated request flags/closures, per-call edge filtering
+  and optional declared-step-free policy.
+- `core/graph.py`, `core/agent.py`, `algorithms/search.py`: compatible keyword
+  propagation and clear invalid algorithm/endpoint errors.
+- `cli.py`: --require-step-free routing option.
+- `data/examples/synthetic_accessibility.json`, `tests/test_accessibility.py`:
+  fictitious access statuses, closures, restoration, independent reference tests.
+- README/API/handoff/data-format/chunk updates and the new policy documentation.
 
 ```sh
-.venv/bin/python -m pytest tests/test_algorithms.py tests/test_core.py tests/test_data.py tests/test_csv_loader.py tests/test_alignment.py tests/test_cli.py -q
+.venv/bin/python -m pytest tests/test_algorithms.py tests/test_core.py tests/test_data.py tests/test_csv_loader.py tests/test_alignment.py tests/test_accessibility.py tests/test_cli.py -q
 
-git add core/alignment.py core/validation.py core/data_loader.py core/csv_loader.py cli.py
-git add data/examples/synthetic_alignment.json tests/test_alignment.py
-git add README.md docs/coordinate-alignment.md docs/csv-datasets.md docs/dataset-format.md
-git add docs/backend-handoff.md docs/backend-chunks.md docs/search.md
+git add core/accessibility.py core/graph.py core/agent.py algorithms/search.py cli.py
+git add data/examples/synthetic_accessibility.json tests/test_accessibility.py
+git add README.md docs/accessibility-replanning.md docs/search.md docs/backend-handoff.md
+git add docs/dataset-format.md docs/backend-chunks.md
 git diff --cached --stat
 git diff --cached
 ```
 
-Suggested message: `Add coordinate alignment and real-data preparation audits`.
-The user reviews, commits and pushes when ready. No preparation step stages,
-commits or pushes automatically. The current UI is preserved outside this set.
+Suggested message: `Review accessibility policies and harden closure replanning`.
+The user reviews, commits and pushes when ready. Preparation does not stage,
+commit or push. The UI prototype remains outside this commit set.
 
 ## Boundaries for later chunks
 
@@ -59,9 +60,10 @@ commits or pushes automatically. The current UI is preserved outside this set.
 5. Implemented: explicit model transform and alignment/floor/topology audits with
    synthetic rehearsal. Obtain measured coordinates and independent mesh control
    points, run the checks and review warnings before claiming real-data alignment.
-6. Review actual stairs/access data, temporary closures, restoration after a
-   closure, disconnected destinations and invalid requests. Do not certify
-   wheelchair routing using stair avoidance alone.
+6. Implemented/reviewed on synthetic data: strict filter input checks, declared
+   step-free policy, closures/restoration, isolated agents and no-route handling.
+   Member 2 must still verify actual stairs/access evidence; no physical access
+   certification is claimed.
 7. Check evaluation/frontend adapters against SearchResult and metric boundaries.
    Member 3 owns repeated benchmarks and the mandatory 2D visualization; Member 4
    owns Blender/GLB/Trimesh and frontend integration.

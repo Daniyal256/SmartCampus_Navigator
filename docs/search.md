@@ -23,6 +23,20 @@ algorithms, endpoints or closures raise `ValueError` (`DatasetError` for unknown
 closure IDs). A known destination with no available route returns a normal
 result with `found=False`. Even start-equals-goal requests validate closures.
 
+## Filtering and replanning
+
+The facade and NavigationAgent.plan both accept `require_step_free=False` in
+addition to `avoid_stairs=False`. Both flags require real booleans. Stair
+avoidance removes stairs only; the stricter option removes stairs and all edges
+not declared verified_step_free. It does not certify physical access.
+
+Closures accept iterable nonempty string edge IDs, deduplicate repeats, and apply
+in both directions. Strings/bytes, mappings, None, invalid IDs and malformed
+items raise DatasetError. Filters are rebuilt for each request, including after
+failure; no closure state or previous result is reused. Same-endpoint requests
+still validate filter options. Result fields and algorithm guarantees are
+unchanged. See [accessibility and replanning](accessibility-replanning.md).
+
 ## Guarantees
 
 | Algorithm key | Search rule | Guarantee |
@@ -127,7 +141,7 @@ and valid positive costs. Use the agent for input checks and SearchResult output
 Run the backend and CLI tests from the repository root:
 
 ```sh
-python -m pytest tests/test_algorithms.py tests/test_core.py tests/test_data.py tests/test_csv_loader.py tests/test_alignment.py tests/test_cli.py -q
+python -m pytest tests/test_algorithms.py tests/test_core.py tests/test_data.py tests/test_csv_loader.py tests/test_alignment.py tests/test_accessibility.py tests/test_cli.py -q
 ```
 
 Backend setup needs `.[test]` only. The optional local frontend and its UI tests

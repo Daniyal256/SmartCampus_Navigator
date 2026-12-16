@@ -13,14 +13,16 @@ class Campus:
     def nodes(self) -> dict[str, dict[str, Any]]:
         return {node["id"]: node for node in self.data["nodes"]}
 
-    def adjacency(self, blocked_edges=(), avoid_stairs=False):
+    def adjacency(self, blocked_edges=(), avoid_stairs=False, require_step_free=False):
         """Return an undirected graph; preserve the original dataset.
 
         Entries are (neighbor_id, distance_m, edge_id). Avoiding stairs does
-        not certify wheelchair accessibility.
+        not certify wheelchair accessibility. require_step_free additionally
+        excludes unknown/not_step_free declarations, using the same policy as
+        the agent. Each call returns a fresh graph.
         """
         graph = {node_id: [] for node_id in self.nodes}
-        for edge in available_edges(self.data["edges"], blocked_edges, avoid_stairs):
+        for edge in available_edges(self.data["edges"], blocked_edges, avoid_stairs, require_step_free):
             a, b, distance = edge["from"], edge["to"], edge["distance_m"]
             graph[a].append((b, distance, edge["id"]))
             graph[b].append((a, distance, edge["id"]))

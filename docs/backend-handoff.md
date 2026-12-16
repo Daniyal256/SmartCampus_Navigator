@@ -36,10 +36,11 @@ payload = result.to_dict()
 
 ## Shared contract
 
-`plan(start, goal, *, algorithm='astar', blocked_edges=(), avoid_stairs=False)`
+`plan(start, goal, *, algorithm='astar', blocked_edges=(), avoid_stairs=False, require_step_free=False)`
 uses stable node IDs and edge IDs, not display names. Keys are exactly `bfs`,
 `dfs`, `ucs`, `astar`, and `bidirectional` (weighted Dijkstra). `blocked_edges`
-is an iterable of edge IDs; `avoid_stairs` should be a boolean. The same agent
+is an iterable of nonempty string edge IDs (not a string or mapping). Both filter
+flags must be real booleans; malformed options raise clear ValueError/DatasetError. The same agent
 can answer repeated queries. Filters affect only the current query.
 
 `SearchResult` exposes:
@@ -110,7 +111,11 @@ floating-point tolerance. This includes elevation and protects the A* heuristic.
 Resolve inconsistent measurements rather than silently clamping values. Define
 stairs/ramps/elevators with explicit connections; sharing x/y coordinates does
 not create a floor connection. Stair avoidance permits paths with unknown
-accessibility, so it must not be labeled verified wheelchair routing.
+accessibility, so it must not be labeled verified wheelchair routing. The
+optional require_step_free flag instead selects only declared verified_step_free
+non-stair edges; it still depends on real data evidence. The current UI keeps
+its existing avoid-stairs behavior. See
+[accessibility and replanning](accessibility-replanning.md) for reviewed scenarios.
 
 ## Member 3: evaluation boundary
 
@@ -166,7 +171,7 @@ with Member 4 rather than including those files in this documentation commit.
 Run from the repository root after installing `.[test]`:
 
 ```sh
-python -m pytest tests/test_algorithms.py tests/test_core.py tests/test_data.py tests/test_csv_loader.py tests/test_alignment.py tests/test_cli.py -q
+python -m pytest tests/test_algorithms.py tests/test_core.py tests/test_data.py tests/test_csv_loader.py tests/test_alignment.py tests/test_accessibility.py tests/test_cli.py -q
 python -m cli --dataset data/examples/synthetic_demo.json --start gate --goal parking --algorithm all
 ```
 

@@ -22,6 +22,7 @@ def main():
     parser.add_argument("--algorithm", choices=(*ALGORITHMS, "all"), default="astar")
     parser.add_argument("--block", action="append", default=[], metavar="EDGE_ID", help="Repeat for multiple closures")
     parser.add_argument("--avoid-stairs", action="store_true")
+    parser.add_argument("--require-step-free", action="store_true", help="Use only non-stair edges declared verified_step_free")
     args = parser.parse_args()
     routing = args.start is not None or args.goal is not None
     if routing and (args.dataset is None or args.start is None or args.goal is None):
@@ -32,14 +33,15 @@ def main():
         parser.error("Use --audit separately from route searches")
     if not args.audit and (args.coordinate_tolerance_m != 1.0 or args.alignment_tolerance != 0.25):
         parser.error("Tolerance options require --audit")
-    if not routing and (args.block or args.avoid_stairs or args.algorithm != "astar"):
+    if not routing and (args.block or args.avoid_stairs or args.require_step_free or args.algorithm != "astar"):
         parser.error("Search options require --dataset, --start and --goal")
     try:
         if routing:
             campus = load_campus(args.dataset)
             selected = ALGORITHMS if args.algorithm == "all" else (args.algorithm,)
             results = [search(campus, args.start, args.goal, algorithm=algorithm,
-                              blocked_edges=args.block, avoid_stairs=args.avoid_stairs)
+                              blocked_edges=args.block, avoid_stairs=args.avoid_stairs,
+                              require_step_free=args.require_step_free)
                        for algorithm in selected]
             print(json.dumps([result.to_dict() for result in results], indent=2, allow_nan=False))
             return 0 if all(result.found for result in results) else 1

@@ -16,7 +16,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip setuptools
 python -m pip install -e '.[test]'
-python -m pytest tests/test_algorithms.py tests/test_core.py tests/test_data.py tests/test_csv_loader.py tests/test_alignment.py tests/test_cli.py -q
+python -m pytest tests/test_algorithms.py tests/test_core.py tests/test_data.py tests/test_csv_loader.py tests/test_alignment.py tests/test_accessibility.py tests/test_cli.py -q
 ```
 
 The backend has no third-party runtime dependencies. Pytest is a test dependency;
@@ -31,6 +31,8 @@ python -m cli --dataset data/examples/synthetic_demo.json \
 
 The installed `smart-navigator` command accepts the same arguments. Repeat
 `--block EDGE_ID` for multiple closures; `--avoid-stairs` removes stair edges.
+`--require-step-free` additionally permits only non-stair edges declared
+verified_step_free. It relies on dataset evidence, not physical certification.
 Routing exit codes: `0` found, `1` unreachable, `2` invalid input. Without route
 arguments, the CLI validates the campus catalog; `--require-ready` additionally
 checks assignment counts, connectivity and collected status.
@@ -50,7 +52,7 @@ print(result.to_dict())
 ```
 
 Integrators may also use `from algorithms import search` with the same arguments:
-`search(campus, start, goal, algorithm='astar', blocked_edges=(), avoid_stairs=False)`.
+`search(campus, start, goal, algorithm='astar', blocked_edges=(), avoid_stairs=False, require_step_free=False)`.
 The result is the shared `SearchResult`; the agent never imports the frontend.
 
 ## Modules
@@ -99,7 +101,8 @@ fixture correctness examples, not real-campus measurements or performance claims
 Known but unreachable endpoints return `found=False`, empty paths and null
 cost/hop values. Unknown endpoints, algorithms or closures raise errors. Filters
 apply per request without changing the dataset. Avoiding stairs alone does not
-certify wheelchair accessibility.
+certify wheelchair accessibility. Filter booleans and closure input types are
+validated explicitly; reopening a path means omitting its ID on the next call.
 
 ## Current handoff status
 
@@ -137,6 +140,9 @@ python -m cli --dataset data/examples/synthetic_alignment.json --audit
 
 See [coordinate alignment](docs/coordinate-alignment.md) for transforms, metadata,
 checks, thresholds and the real-data handoff checklist.
+
+See [accessibility and replanning](docs/accessibility-replanning.md) for the two
+policies, synthetic closure/reopening scenarios, error behavior and CLI examples.
 
 Start with the [team handoff](docs/backend-handoff.md), then use the
 [API and metric definitions](docs/search.md), [dataset format](docs/dataset-format.md)

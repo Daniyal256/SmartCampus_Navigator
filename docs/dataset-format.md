@@ -86,7 +86,10 @@ changing real distances to pass validation.
 
 Closures are runtime edge-ID sets, not permanent edits. Blocking an edge removes
 both directions. Avoid-stairs mode removes stair edges; `unknown` paths remain
-available, so this filter is not a certified accessible-routing mode.
+available, so this filter is not a certified accessible-routing mode. The
+optional require_step_free backend policy excludes stairs plus unknown and
+not_step_free edges. This is a filter on declarations, not physical verification.
+See [accessibility and replanning](accessibility-replanning.md).
 
 ## Buildings and 3D
 

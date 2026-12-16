@@ -9,7 +9,8 @@ from core.result import SearchResult
 ALGORITHMS = ("bfs", "dfs", "ucs", "astar", "bidirectional")
 
 
-def search(campus, start, goal, *, algorithm="astar", blocked_edges=(), avoid_stairs=False):
+def search(campus, start, goal, *, algorithm="astar", blocked_edges=(), avoid_stairs=False,
+           require_step_free=False):
     """UCS, A* and bidirectional Dijkstra minimize distance; BFS minimizes hops.
 
     Runtime excludes loading/filtering and result formatting. An expansion is
@@ -18,7 +19,8 @@ def search(campus, start, goal, *, algorithm="astar", blocked_edges=(), avoid_st
     from core.agent import NavigationAgent
 
     return NavigationAgent(campus).plan(start, goal, algorithm=algorithm,
-                                       blocked_edges=blocked_edges, avoid_stairs=avoid_stairs)
+                                       blocked_edges=blocked_edges, avoid_stairs=avoid_stairs,
+                                       require_step_free=require_step_free)
 
 
 __all__ = ["ALGORITHMS", "SearchResult", "search"]

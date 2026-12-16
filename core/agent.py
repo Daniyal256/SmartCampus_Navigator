@@ -22,14 +22,21 @@ class NavigationAgent:
     def __init__(self, campus):
         self.campus = campus
 
-    def plan(self, start, goal, *, algorithm="astar", blocked_edges=(), avoid_stairs=False):
-        if algorithm not in IMPLEMENTATIONS:
+    def plan(self, start, goal, *, algorithm="astar", blocked_edges=(), avoid_stairs=False,
+             require_step_free=False):
+        """Plan from the unchanged graph using only this request's filters.
+
+        Require-step-free uses declared verified_step_free non-stair edges;
+        it is stricter than stair avoidance and does not certify the dataset.
+        """
+        if not isinstance(algorithm, str) or algorithm not in IMPLEMENTATIONS:
             raise ValueError(f"Unknown algorithm {algorithm!r}; choose from {tuple(IMPLEMENTATIONS)}")
         nodes = self.campus.nodes
         for node in (start, goal):
-            if node not in nodes:
+            if not isinstance(node, str) or node not in nodes:
                 raise ValueError(f"Unknown location {node!r} in campus {self.campus.data['campus_id']}")
-        graph = self.campus.adjacency(blocked_edges=blocked_edges, avoid_stairs=avoid_stairs)
+        graph = self.campus.adjacency(blocked_edges=blocked_edges, avoid_stairs=avoid_stairs,
+                                      require_step_free=require_step_free)
         positions = {key: node_position(node) for key, node in nodes.items()}
         edge_distances = {edge["id"]: edge["distance_m"] for edge in self.campus.data["edges"]}
         began = perf_counter()
