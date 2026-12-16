@@ -8,7 +8,8 @@ measured campus data, benchmarking and the final frontend have separate owners.
 ## Install and run
 
 Use Python 3.12 for team integration. The existing implementation is also
-compatible with Python 3.9+, which is the environment verified during development.
+compatible with Python 3.9+. Final backend checks passed on Python 3.9.6 and
+Python 3.12.16; the separate local UI checks passed on Python 3.9.6.
 Run commands from the repository root:
 
 ```sh
@@ -107,7 +108,8 @@ validated explicitly; reopening a path means omitting its ID on the next call.
 
 ## Current handoff status
 
-- Chunks 1 and 2 are implemented: graph/validation and the complete search engine.
+- Chunks 1–7 are implemented and published: backend, loaders, audits, policies
+  and consumer contract. Member 1 report/handoff material is prepared for final review.
 - The tests cover all synthetic endpoint pairs, independent weighted/hop reference
   costs, varied graphs, bidirectional stopping, closures, stairs, invalid input,
   unreachable goals, elevations and the CLI.
@@ -161,3 +163,20 @@ implementation sections, with shared abstract/conclusion and ethics duties.
 Code and documentation were prepared with Codex assistance; declare this in the
 report and ensure each member understands the implementation for the viva.
 Use genuine individual commits. The user handles all pushes and final merges.
+
+## Member 1 final verification and report
+
+```sh
+.venv/bin/python scripts/verify_backend.py
+```
+
+This runs the backend suite and ten deterministic CLI acceptance checks. It
+intentionally verifies that the synthetic fixtures remain below real-data
+submission readiness. No Git actions or benchmark files are produced.
+
+Use the [final handoff](docs/member1-final-handoff.md),
+[viva guide](docs/member1-viva.md) and [LaTeX report contribution](report/README.md).
+The implementation is complete for Member 1's synthetic-data scope. Measured
+campus acceptance, actual benchmarking, independent mesh alignment and the
+combined team report remain pending the assigned team inputs. Do not equate
+this handoff with a complete real-campus deployment or final main merge.
