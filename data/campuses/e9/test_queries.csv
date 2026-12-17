@@ -1,0 +1,11 @@
+query_id,start,goal,notes
+Q01,N01,N03,Library approach
+Q02,N03,N05,Short adjacent destinations
+Q03,N01,N25,Cross campus
+Q04,N06,N07,Alternate approaches
+Q05,N04,N15,Cafe to academic block
+Q06,N22,N20,Sports area
+Q07,N09,N17,Academic to administration
+Q08,N16,N12,Across blocks
+Q09,N01,N05,Repeat with E05 blocked
+Q10,N25,N02,Repeat with E54 blocked for isolation
