@@ -180,3 +180,20 @@ The implementation is complete for Member 1's synthetic-data scope. Measured
 campus acceptance, actual benchmarking, independent mesh alignment and the
 combined team report remain pending the assigned team inputs. Do not equate
 this handoff with a complete real-campus deployment or final main merge.
+
+## Member 3 — evaluation, testing and 2D visualization
+
+```sh
+python -m pip install -e '.[test,eval]'
+python -m evaluation.benchmark --repeats 100 --warmup 5     # E-9: 5 algorithms x 18 scenarios -> results/
+python -m visualization.graph_2d --start N16 --goal N12 --algorithm all
+python -m pytest tests/test_evaluation.py -q
+```
+
+The benchmark measures path cost, expanded nodes, repeated `perf_counter` timing
+and separate `tracemalloc` peak memory. It checks every route against an
+independent NetworkX shortest-path calculation and writes CSV tables, charts, a
+LaTeX table and report macros to `results/`. The results use Member 2's E-9 draft
+network (49 locations, 62 connections, status `template`). They are simulation
+results on unsurveyed candidate paths and must be rerun after the field survey.
+See the [Member 3 evaluation handoff](docs/member3-evaluation.md).
