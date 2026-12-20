@@ -1,0 +1,38 @@
+node_id,name,kind,x,y,z,floor
+gate,Main gate,gate,0,0,0.0,0
+gate_plaza,Gate plaza,junction,30,0,0.0,0
+parking_a,Parking A,parking,0,-45,0.0,0
+parking_walk,Parking walkway,junction,30,-45,0.0,0
+main_walk_1,Main walkway west,junction,70,0,0.0,0
+main_walk_2,Main walkway centre,junction,110,0,0.0,0
+main_walk_3,Main walkway east,junction,150,0,0.0,0
+main_walk_4,Main walkway far east,junction,190,0,0.0,0
+east_gate,East gate,gate,230,0,0.0,0
+south_road,Perimeter road south-east,junction,230,-95,0.0,0
+admin_junction,Admin junction,junction,30,30,0.0,0
+admin_entrance,Admin block entrance,entrance,30,65,0.0,0
+cafeteria,Cafeteria,entrance,110,-40,0.0,0
+cafe_terrace,Cafeteria terrace,junction,150,-40,0.0,0
+sports_ground,Sports ground,entrance,190,-65,0.0,0
+lawn_sw,Lawn south-west,junction,70,40,0.0,0
+lawn_se,Lawn south-east,junction,150,40,0.0,0
+lawn_centre,Central lawn,junction,110,55,0.0,0
+lawn_nw,Lawn north-west,junction,70,95,0.0,0
+lawn_ne,Lawn north-east,junction,150,95,0.0,0
+auditorium,Auditorium entrance,entrance,190,60,0.0,0
+library,Library entrance,entrance,110,125,0.0,0
+a_entrance,Block A entrance,entrance,70,125,0.0,0
+a_lobby,Block A lobby,junction,70,140,0.0,0
+a_lab_g,Block A ground-floor lab,lab,90,150,0.0,0
+a_landing_1,Block A first-floor landing,stairs,70,150,3.6,1
+a_lift_1,Block A lift (first floor),junction,75,140,3.6,1
+a_lab_1,Block A first-floor lab,lab,90,160,3.6,1
+b_entrance,Block B entrance (ramp),ramp,150,125,0.0,0
+b_lobby,Block B lobby,junction,150,140,0.0,0
+b_lab_g,Block B ground-floor lab,lab,130,150,0.0,0
+b_landing_1,Block B first-floor landing,stairs,150,150,3.6,1
+b_class_1,Block B first-floor classroom,classroom,170,160,3.6,1
+b_landing_2,Block B second-floor landing,stairs,150,150,7.2,2
+b_lab_2,Block B second-floor lab,lab,170,160,7.2,2
+b_lift_1,Block B lift (first floor),junction,155,140,3.6,1
+b_lift_2,Block B lift (second floor),junction,155,140,7.2,2

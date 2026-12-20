@@ -1,0 +1,18 @@
+query_id,start,goal,blocked_edges,avoid_stairs,require_step_free,category,notes
+S01,gate,admin_entrance,,false,false,short,Short route near the main gate
+S02,parking_a,b_lab_2,,false,false,long,Long route ending on the second floor of Block B
+S03,east_gate,a_lab_1,,false,false,long,Cross-campus route to a first-floor lab
+S04,east_gate,parking_a,,false,false,hops_vs_distance,Perimeter road has fewest hops but is longer
+S05,library,cafeteria,,false,false,alternative,Several lawn routes of similar length
+S06,a_lab_1,b_class_1,,false,false,multi_floor,First-floor skybridge versus ground-floor corridor
+S07,sports_ground,library,,false,false,medium,Starts at a dead-end location
+S08,admin_entrance,auditorium,,false,false,medium,Medium route through the lawns
+S09,gate,b_lab_g,,false,false,medium,Gate to ground-floor laboratory
+S10,parking_a,a_lab_g,,false,false,medium,Parking to laboratory
+S11,cafeteria,cafeteria,,false,false,edge_case,Start equals goal
+S12,parking_a,b_lab_2,lawn_ne__b_entrance,false,false,blocked,Block B ramp closed; replan through Block A
+S13,east_gate,parking_a,main_walk_2__cafeteria,false,false,blocked,Cafeteria link closed; replan
+S14,east_gate,a_lab_1,,true,false,accessibility,Avoid stairs; Block A lift required
+S15,parking_a,b_lab_2,,false,true,accessibility,Only declared step-free edges (ramp and lift)
+S16,sports_ground,library,cafe_terrace__sports_ground,false,false,unreachable,Only access path closed; no route expected
+S17,library,cafeteria,lawn_centre__library;main_walk_2__cafeteria,false,false,blocked,Two simultaneous closures
