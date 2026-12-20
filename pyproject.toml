@@ -11,6 +11,7 @@ dependencies = []
 
 [project.optional-dependencies]
 test = ["pytest>=8"]
+eval = ["networkx>=3.2", "matplotlib>=3.7"]
 ui = ["streamlit>=1.50", "plotly>=5.18", "networkx>=3.2", "matplotlib>=3.7", "pandas>=2.0"]
 
 [project.scripts]
@@ -21,7 +22,7 @@ py-modules = ["cli"]
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["algorithms*", "core*", "visualization*"]
+include = ["algorithms*", "core*", "evaluation*", "visualization*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
