@@ -1,0 +1,17 @@
+\begin{table}[!t]
+\centering
+\caption{Algorithm comparison on Air University E-9 -- Draft walking simulation (draft data, survey pending) (18 queries)}
+\label{tab:algorithm-comparison}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\hline
+Algorithm & Found & Shortest & Cost ratio & Expanded & Time ($\mu$s) & Peak (KiB) \\
+\hline
+BFS & 15/18 & 11 & 1.058 & 21.1 & 4.5 & 2.18 \\
+DFS & 15/18 & 4 & 4.701 & 22.2 & 6.4 & 1.51 \\
+UCS & 15/18 & 15 & 1.000 & 20.6 & 9.4 & 2.13 \\
+A* & 15/18 & 15 & 1.000 & 10.1 & 7.0 & 1.60 \\
+Bidirectional & 15/18 & 15 & 1.000 & 13.9 & 12.6 & 3.04 \\
+\hline
+\end{tabular}}
+\end{table}

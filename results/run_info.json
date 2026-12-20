@@ -1,0 +1,24 @@
+{
+  "generated_utc": "2026-12-20T14:07:59+00:00",
+  "campus_id": "e9",
+  "campus_name": "Air University E-9 | Draft walking simulation",
+  "dataset_status": "template",
+  "locations": 49,
+  "connections": 62,
+  "scenarios_file": "/home/claude/merged/evaluation/scenarios/e9.csv",
+  "queries": 18,
+  "runs": 90,
+  "python": "3.13.18",
+  "implementation": "CPython",
+  "platform": "Linux-6.18.44-fc-v3140-x86_64-with-glibc2.39",
+  "processor": "x86_64",
+  "repeats": 100,
+  "warmup": 5,
+  "algorithms": [
+    "bfs",
+    "dfs",
+    "ucs",
+    "astar",
+    "bidirectional"
+  ]
+}
