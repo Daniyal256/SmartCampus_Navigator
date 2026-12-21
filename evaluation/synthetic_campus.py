@@ -181,7 +181,7 @@ def write_bundle(out=DEFAULT_OUT):
     for name, rows in (("locations.csv", locations), ("connections.csv", connections),
                        ("test_queries.csv", queries)):
         with (out / name).open("w", newline="", encoding="utf-8") as handle:
-            writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+            writer = csv.DictWriter(handle, fieldnames=list(rows[0]), lineterminator="\n")
             writer.writeheader()
             writer.writerows(rows)
     metadata = {
