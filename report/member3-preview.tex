@@ -1,0 +1,17 @@
+% Standalone preview of Member 3's sections. Run from report/ after
+% `python -m evaluation.benchmark` and the 2D graph command (see report/README.md).
+\IfFileExists{IEEEtran.cls}{\documentclass[conference]{IEEEtran}}{\documentclass[twocolumn,10pt]{article}}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{url}
+\graphicspath{{../results/charts/}{../results/graphs/}}
+\makeatletter\def\input@path{{../results/}}\makeatother
+\input{report_macros}
+\title{Smart Campus Navigator: Evaluation of Five Search Algorithms}
+\author{Member 3: Evaluation, Testing and 2D Visualization\\Group G-01, Air University Islamabad}
+\begin{document}
+\maketitle
+\input{member3-sections}
+\IfFileExists{IEEEtran.bst}{\bibliographystyle{IEEEtran}}{\bibliographystyle{plain}}
+\bibliography{member3-references,member1-references}
+\end{document}

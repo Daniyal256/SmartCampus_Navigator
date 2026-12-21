@@ -1,0 +1,53 @@
+edge_id,source,destination,distance_m,stairs,name,accessibility,connection_type
+gate__gate_plaza,gate,gate_plaza,30.1,false,Main gate - Gate plaza,verified_step_free,walkway
+gate__parking_a,gate,parking_a,46.9,false,Main gate - Parking A,verified_step_free,walkway
+parking_a__parking_walk,parking_a,parking_walk,32.5,false,Parking A - Parking walkway,verified_step_free,walkway
+parking_walk__gate_plaza,parking_walk,gate_plaza,50.5,false,Parking walkway - Gate plaza,verified_step_free,walkway
+gate_plaza__main_walk_1,gate_plaza,main_walk_1,46.5,false,Gate plaza - Main walkway west,verified_step_free,walkway
+main_walk_1__main_walk_2,main_walk_1,main_walk_2,48.1,false,Main walkway west - Main walkway centre,verified_step_free,walkway
+main_walk_2__main_walk_3,main_walk_2,main_walk_3,40.1,false,Main walkway centre - Main walkway east,verified_step_free,walkway
+main_walk_3__main_walk_4,main_walk_3,main_walk_4,41.7,false,Main walkway east - Main walkway far east,verified_step_free,walkway
+main_walk_4__east_gate,main_walk_4,east_gate,43.3,false,Main walkway far east - East gate,verified_step_free,walkway
+east_gate__south_road,east_gate,south_road,106.5,false,East gate - Perimeter road south-east,unknown,walkway
+south_road__parking_a,south_road,parking_a,273.1,false,Perimeter road south-east - Parking A,unknown,walkway
+gate_plaza__admin_junction,gate_plaza,admin_junction,36.1,false,Gate plaza - Admin junction,verified_step_free,walkway
+admin_junction__admin_entrance,admin_junction,admin_entrance,35.1,false,Admin junction - Admin block entrance,verified_step_free,walkway
+admin_junction__lawn_sw,admin_junction,lawn_sw,42.9,false,Admin junction - Lawn south-west,unknown,walkway
+admin_entrance__lawn_nw,admin_entrance,lawn_nw,54.1,false,Admin block entrance - Lawn north-west,unknown,walkway
+main_walk_2__cafeteria,main_walk_2,cafeteria,44.9,false,Main walkway centre - Cafeteria,verified_step_free,walkway
+cafeteria__cafe_terrace,cafeteria,cafe_terrace,46.5,false,Cafeteria - Cafeteria terrace,verified_step_free,walkway
+cafe_terrace__main_walk_3,cafe_terrace,main_walk_3,48.1,false,Cafeteria terrace - Main walkway east,unknown,walkway
+parking_walk__cafeteria,parking_walk,cafeteria,80.2,false,Parking walkway - Cafeteria,unknown,walkway
+cafe_terrace__sports_ground,cafe_terrace,sports_ground,49.1,false,Cafeteria terrace - Sports ground,unknown,walkway
+main_walk_1__lawn_sw,main_walk_1,lawn_sw,43.3,false,Main walkway west - Lawn south-west,verified_step_free,walkway
+main_walk_3__lawn_se,main_walk_3,lawn_se,44.9,false,Main walkway east - Lawn south-east,verified_step_free,walkway
+main_walk_4__auditorium,main_walk_4,auditorium,69.7,false,Main walkway far east - Auditorium entrance,verified_step_free,walkway
+lawn_sw__lawn_centre,lawn_sw,lawn_centre,51.3,false,Lawn south-west - Central lawn,unknown,walkway
+lawn_se__lawn_centre,lawn_se,lawn_centre,42.8,false,Lawn south-east - Central lawn,unknown,walkway
+lawn_sw__lawn_nw,lawn_sw,lawn_nw,57.3,false,Lawn south-west - Lawn north-west,verified_step_free,walkway
+lawn_se__lawn_ne,lawn_se,lawn_ne,59.5,false,Lawn south-east - Lawn north-east,verified_step_free,walkway
+lawn_centre__library,lawn_centre,library,78.5,false,Central lawn - Library entrance,unknown,walkway
+lawn_se__auditorium,lawn_se,auditorium,51.9,false,Lawn south-east - Auditorium entrance,unknown,walkway
+auditorium__lawn_ne,auditorium,lawn_ne,63.8,false,Auditorium entrance - Lawn north-east,unknown,walkway
+lawn_nw__a_entrance,lawn_nw,a_entrance,30.1,false,Lawn north-west - Block A entrance,verified_step_free,walkway
+lawn_ne__b_entrance,lawn_ne,b_entrance,31.3,false,Lawn north-east - Block B entrance (ramp),verified_step_free,ramp
+lawn_nw__library,lawn_nw,library,54.1,true,Lawn north-west - Library entrance,not_step_free,stairs
+library__lawn_ne,library,lawn_ne,56.1,false,Library entrance - Lawn north-east,verified_step_free,walkway
+a_entrance__a_lobby,a_entrance,a_lobby,17.5,false,Block A entrance - Block A lobby,verified_step_free,walkway
+a_lobby__a_lab_g,a_lobby,a_lab_g,26.9,false,Block A lobby - Block A ground-floor lab,verified_step_free,walkway
+a_lobby__a_landing_1,a_lobby,a_landing_1,10.7,true,Block A lobby - Block A first-floor landing,not_step_free,stairs
+a_lobby__a_lift_1,a_lobby,a_lift_1,6.2,false,Block A lobby - Block A lift (first floor),verified_step_free,elevator
+a_landing_1__a_lab_1,a_landing_1,a_lab_1,24.2,false,Block A first-floor landing - Block A first-floor lab,verified_step_free,walkway
+a_lift_1__a_lab_1,a_lift_1,a_lab_1,28.1,false,Block A lift (first floor) - Block A first-floor lab,verified_step_free,walkway
+b_entrance__b_lobby,b_entrance,b_lobby,17.5,false,Block B entrance (ramp) - Block B lobby,verified_step_free,walkway
+b_lobby__b_lab_g,b_lobby,b_lab_g,26.9,false,Block B lobby - Block B ground-floor lab,verified_step_free,walkway
+b_lobby__b_landing_1,b_lobby,b_landing_1,10.7,true,Block B lobby - Block B first-floor landing,not_step_free,stairs
+b_landing_1__b_class_1,b_landing_1,b_class_1,23.3,false,Block B first-floor landing - Block B first-floor classroom,verified_step_free,walkway
+b_landing_1__b_landing_2,b_landing_1,b_landing_2,3.9,true,Block B first-floor landing - Block B second-floor landing,not_step_free,stairs
+b_landing_2__b_lab_2,b_landing_2,b_lab_2,25.1,false,Block B second-floor landing - Block B second-floor lab,verified_step_free,walkway
+b_lobby__b_lift_1,b_lobby,b_lift_1,6.2,false,Block B lobby - Block B lift (first floor),verified_step_free,elevator
+b_lift_1__b_lift_2,b_lift_1,b_lift_2,3.7,false,Block B lift (first floor) - Block B lift (second floor),verified_step_free,elevator
+b_lift_1__b_class_1,b_lift_1,b_class_1,25.1,false,Block B lift (first floor) - Block B first-floor classroom,verified_step_free,walkway
+b_lift_2__b_lab_2,b_lift_2,b_lab_2,26.1,false,Block B lift (second floor) - Block B second-floor lab,verified_step_free,walkway
+a_lab_1__b_landing_1,a_lab_1,b_landing_1,65.7,false,Block A first-floor lab - Block B first-floor landing,unknown,walkway
+a_lab_g__b_lab_g,a_lab_g,b_lab_g,44.9,false,Block A ground-floor lab - Block B ground-floor lab,unknown,walkway

@@ -1,0 +1,50 @@
+node_id,name,kind,latitude,longitude,x,y,notes
+N01,Main Entrance,destination,33.713734,73.026449,0.0,0.0,Original entrance pin
+N02,LTC Building,destination,33.71372,73.026077,-34.407922,-1.556731,Candidate access point
+N03,Central Library,destination,33.71365,73.02577,-62.803707,-9.340387,Candidate access point
+N04,Main Cafe,destination,33.7142663,73.0256465,-74.226767,59.189141,Candidate access point
+N05,AU Auditorium,destination,33.7137561,73.0256196,-76.714867,2.457411,Candidate access point
+N06,AU Bike Parking,destination,33.7143243,73.0252817,-107.968729,65.638456,Candidate access point
+N07,FMC,destination,33.7140721,73.0250993,-124.839711,37.595057,Candidate access point
+N08,AU Photoshop,destination,33.7140029,73.0245038,-179.920134,29.900357,Candidate access point
+N09,NCSA,destination,33.713802,73.0243375,-195.301955,7.561265,Candidate access point
+N10,IAA,destination,33.7136167,73.0249652,-137.243211,-13.043183,Candidate access point
+N11,AU Arena,destination,33.7135386,73.0249008,-143.199852,-21.727519,Candidate access point
+N12,Mini Block,destination,33.7139337,73.0239272,-233.252413,22.205658,Candidate access point
+N13,Hall1,destination,33.713975,73.0236,-263.516585,26.798014,Original pin; check access
+N14,Common Room,destination,33.713885847344024,73.0236302353709,-260.719982,16.884678,Original pin; check access
+N15,B Block,destination,33.7136457,73.0240693,-220.108957,-9.818526,Candidate access point
+N16,A Block,destination,33.7131413,73.0239191,-234.001618,-65.905324,Candidate access point
+N17,Admin Block,destination,33.7131055,73.0240774,-219.359752,-69.886108,Candidate access point
+N18,Cafe,destination,33.713272,73.024683,-163.345135,-51.372127,Original pin; check access
+N19,Futsal Ground,destination,33.7129738,73.0239164,-234.251353,-84.5305,Candidate access point
+N20,Sports Complex 1,destination,33.712622,73.023927,-233.270912,-123.648929,Original pin; check access
+N21,C Block,destination,33.7127596,73.0234605,-276.419556,-108.348486,Candidate access point
+N22,Masjid,destination,33.7132707,73.0233022,-291.061422,-51.516681,Candidate access point
+N23,Sports Complex 2,destination,33.7136859,73.0234202,-280.147081,-5.348483,Candidate access point
+N24,TUCK Shop,destination,33.713352,73.02495,-138.649127,-42.476521,Original pin; check access
+N25,Parking,destination,33.712465,73.023414,-280.720546,-141.106557,Original pin; check access
+N26,Entrance forecourt approach,junction,33.713705,73.026249,-18.498883,-3.224657,Candidate junction
+N27,Library forecourt junction,junction,33.713554,73.025827,-57.531525,-20.015114,Candidate junction
+N28,IAA–auditorium plaza junction,junction,33.7137216,73.0254372,-93.585848,-1.378819,Candidate junction
+N29,Lawn path junction,junction,33.7134895,73.0254453,-92.836643,-27.187197,Candidate junction
+N30,Main Cafe/FMC approach junction,junction,33.7141011,73.0252656,-109.457889,40.819714,Candidate junction
+N31,FMC east approach,junction,33.7140698,73.0251342,-121.611655,37.339308,Candidate junction
+N32,FMC west/south approach,junction,33.7138488,73.0245789,-172.973804,12.765195,Candidate junction
+N33,NCSA south approach,junction,33.7137841,73.0244851,-181.64978,5.570874,Candidate junction
+N34,B Block east path junction,junction,33.7135676,73.0241337,-214.152317,-18.502861,Candidate junction
+N35,Mini Block lane junction,junction,33.7139203,73.0239567,-230.523828,20.715643,Candidate junction
+N36,Common Room/B Block junction,junction,33.713764,73.0236589,-258.068664,3.335852,Candidate junction
+N37,Sports Complex 2 lane junction,junction,33.7136413,73.0234926,-273.450485,-10.307784,Candidate junction
+N38,Masjid/A Block lane junction,junction,33.7134783,73.02338,-283.865356,-28.432582,Candidate junction
+N39,A Block/Admin junction,junction,33.713139,73.023954,-230.773563,-66.161073,Candidate junction
+N40,Futsal approach junction,junction,33.7129783,73.024013,-225.316392,-84.030122,Candidate junction
+N41,Sports Complex 1 east junction,junction,33.7127283,73.0240908,-218.120327,-111.828892,Candidate junction
+N42,C Block south approach,junction,33.712639,73.0235168,-271.212121,-121.758613,Candidate junction
+N43,Parking aisle junction,junction,33.7124939,73.0235838,-265.014995,-137.893019,Candidate junction
+N44,Admin lawn southeast junction,junction,33.7128979,73.0246487,-166.517693,-92.970207,Candidate junction
+N45,Southern campus path junction,junction,33.7130788,73.024941,-139.481576,-72.855017,Candidate junction
+N46,IAA garden path junction,junction,33.7133042,73.0252656,-109.457889,-47.791645,Candidate junction
+N47,Central garden approach,junction,33.7135921,73.0245467,-175.952124,-15.778582,Candidate junction
+N48,Cafe/Admin garden approach,junction,33.7133957,73.02441,-188.59611,-37.617296,Candidate junction
+N49,Admin east lawn junction,junction,33.7131636,73.0244314,-186.61673,-63.425674,Candidate junction

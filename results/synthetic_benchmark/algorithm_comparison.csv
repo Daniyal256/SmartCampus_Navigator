@@ -1,0 +1,6 @@
+algorithm,queries,routes_found,shortest_routes,verification_failures,mean_path_cost_m,mean_cost_ratio,max_cost_ratio,mean_hops,mean_nodes_expanded,mean_unique_expanded,mean_time_median_ms,mean_plan_median_ms,mean_memory_peak_kib,max_memory_peak_kib
+bfs,17,16,7,0,310.16,1.1123,1.702,6.27,20.41,20.41,0.00428,0.02662,2.113,2.57
+dfs,17,16,2,0,655.76,3.0742,10.4584,15.0,15.88,15.88,0.00513,0.0279,1.33,2.25
+ucs,17,16,16,0,273.72,1.0,1.0,7.0,24.29,24.29,0.01165,0.03469,2.139,2.633
+astar,17,16,16,0,273.72,1.0,1.0,7.0,12.12,12.12,0.00892,0.03186,1.766,2.742
+bidirectional,17,16,16,0,273.72,1.0,1.0,7.0,18.53,18.53,0.01728,0.04214,3.894,6.5

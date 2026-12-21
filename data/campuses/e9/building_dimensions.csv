@@ -1,0 +1,22 @@
+building_id,name,entrance_node,length_m,width_m,height_m,floors,footprint_xy_m,source,status,height_source,height_samples,grid_points
+B02,LTC Building,N02,67.9,54.1,12.0,,"[[-82.03, 11.91], [-82.62, 9.53], [-102.35, 14.34], [-95.94, 41.01], [-87.19, 38.84], [-82.46, 40.42], [-76.37, 57.08], [-55.88, 51.43], [-57.94, 44.06], [-58.58, 40.1], [-53.8, 35.48], [-37.14, 43.62], [-29.28, 29.97], [-34.52, 8.48], [-54.96, -4.39], [-70.83, -0.52], [-68.6, 8.64]]",https://www.openstreetmap.org/way/545564919,2023 satellite estimate. Check shared facilities.,google_height_2023,2628,2648
+B03,Central Library,N03,,,,,,,Check whether part of B02 before modeling separately,,,
+B04,Main Cafe,N04,,,,,,,Check whether part of B02 before modeling separately,,,
+B05,AU Auditorium,N05,,,,,,,Check whether part of B02 before modeling separately,,,
+B07,FMC,N07,47.4,43.5,20.0,,"[[-152.99, 74.2], [-130.4, 44.73], [-169.27, 22.45], [-193.17, 58.86], [-182.62, 62.88]]",https://www.openstreetmap.org/way/1257356305,2023 satellite estimate. Entrance unconfirmed.,google_height_2023,1663,1738
+B08,AU Photoshop,N08,,,,,,,Confirm outline and dimensions,,,
+B09,NCSA,N09,36.1,32.8,8.0,,"[[-216.53, 7.99], [-188.67, 24.42], [-208.33, 54.65], [-235.75, 36.73]]",https://www.openstreetmap.org/way/1257358282,2023 satellite estimate. Entrance unconfirmed.,google_height_2023,1146,1147
+B10,IAA,N10,43.8,40.4,23.5,,"[[-137.02, 9.66], [-126.7, 16.21], [-118.76, 17.99], [-112.81, 18.59], [-108.64, 16.6], [-107.61, 14.53], [-104.63, 13.44], [-103.05, 7.08], [-102.35, 4.8], [-102.75, -1.05], [-105.03, -2.84], [-105.43, -5.22], [-103.24, -6.2], [-104.83, -13.85], [-113.07, -24.47], [-118.13, -26.85], [-126.56, -26.25], [-130.63, -27.44], [-134.9, -25.16], [-132.12, -22.18], [-138.67, -12.46], [-141.85, -3.73], [-139.67, 4.6]]",https://www.openstreetmap.org/way/1252867079,2023 satellite estimate. Entrance unconfirmed.,google_height_2023,1342,1362
+B11,AU Arena,N11,,,,,,,Confirm outline and dimensions,,,
+B12,Mini Block,N12,,,,,,,Confirm outline and dimensions,,,
+B13,Hall1,N13,,,,,,,Confirm outline and dimensions,,,
+B14,Common Room,N14,,,,,,,Confirm outline and dimensions,,,
+B15,B Block,N15,47.2,30.9,11.0,,"[[-270.24, -7.73], [-255.44, -28.02], [-254.22, -27.05], [-237.39, -13.69], [-224.69, -3.6], [-219.04, 0.88], [-235.01, 22.14], [-250.81, 15.13]]",https://www.openstreetmap.org/way/1378424564,2023 satellite estimate. Entrance unconfirmed.,google_height_2023,1303,1308
+B16,A Block,N16,47.2,33.9,12.0,,"[[-261.03, -75.99], [-258.61, -74.49], [-237.34, -61.29], [-236.24, -60.61], [-247.27, -47.29], [-264.99, -25.88], [-291.19, -41.82], [-274.87, -64.73]]",https://www.openstreetmap.org/way/1378423936,2023 satellite estimate. Entrance unconfirmed.,google_height_2023,1359,1407
+B17,Admin Block,N17,39.8,17.4,7.5,,"[[-233.83, -56.08], [-224.6, -70.41], [-208.15, -59.96], [-191.2, -49.19], [-200.4, -34.45], [-215.29, -44.09]]",https://www.openstreetmap.org/way/1378424565,2023 satellite estimate. Entrance unconfirmed.,google_height_2023,682,683
+B18,Cafe,N18,,,,,,,Confirm outline and dimensions,,,
+B20,Sports Complex 1,N20,,,,,,,Confirm outline and dimensions,,,
+B21,C Block,N21,35.2,26.1,21.5,,"[[-320.64, -71.62], [-296.7, -61.27], [-292.19, -75.13], [-291.19, -78.2], [-285.6, -92.54], [-284.82, -94.52], [-306.47, -103.07]]",https://www.openstreetmap.org/way/1252867425,2023 satellite estimate. Entrance unconfirmed.,google_height_2023,850,851
+B22,Masjid,N22,36.1,28.7,19.5,,"[[-335.54, -19.66], [-313.29, -9.45], [-296.6, -41.21], [-322.57, -53.5]]",https://www.openstreetmap.org/way/1546879891,2023 satellite estimate. Entrance unconfirmed.,google_height_2023,933,958
+B23,Sports Complex 2,N23,,,,,,,Confirm outline and dimensions,,,
+B24,TUCK Shop,N24,,,,,,,Confirm outline and dimensions,,,

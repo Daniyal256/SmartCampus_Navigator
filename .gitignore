@@ -1,4 +1,6 @@
 .venv/
+/references/Satellite Reference.jpeg
+frontend/viewer/node_modules/
 __pycache__/
 *.py[cod]
 *.egg-info/
@@ -15,4 +17,7 @@ report/*.blg
 report/*.log
 report/*.out
 report/*.pdf
+!report/Smart_Campus_Navigator_Report.pdf
 report/*.synctex.gz
+report/*.fls
+report/*.fdb_latexmk

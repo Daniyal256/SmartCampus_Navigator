@@ -1,0 +1,19 @@
+query_id,start,goal,blocked_edges,avoid_stairs,require_step_free,category,notes
+Q01,N01,N03,,false,false,short,Main Entrance to Central Library (Member 2 Q01)
+Q02,N03,N05,,false,false,short,Central Library to AU Auditorium - adjacent destinations
+Q03,N01,N25,,false,false,long,Main Entrance to Parking - cross campus
+Q04,N06,N07,,false,false,alternative,AU Bike Parking to FMC - alternate approaches
+Q05,N04,N15,,false,false,medium,Main Cafe to B Block
+Q06,N22,N20,,false,false,medium,Masjid to Sports Complex 1
+Q07,N09,N17,,false,false,medium,NCSA to Admin Block
+Q08,N16,N12,,false,false,hops_vs_distance,A Block to Mini Block - BFS route is longer than shortest
+Q09,N01,N05,,false,false,medium,Main Entrance to AU Auditorium (baseline for B01)
+Q10,N25,N02,,false,false,long,Parking to LTC Building (baseline for B02)
+B01,N01,N05,E05,false,false,blocked,Q09 with E05 closed - detour (Member 2 scenario)
+B02,N25,N02,E54,false,false,unreachable,Q10 with E54 closed - parking isolated (Member 2 scenario)
+B03,N01,N25,E15,false,false,blocked,Q03 with E15 on the shortest route closed - replan
+B04,N01,N25,E15;E31,false,false,blocked,Q03 with two closures - replan again
+B05,N16,N12,E46;E61,false,false,blocked,Q08 avoiding the two building-overlap traces on its shortest route
+B06,N16,N12,E06;E12;E17;E18;E36;E38;E39;E40;E43;E44;E46;E61;E62,false,false,unreachable,Q08 with all 13 flagged traces closed - Mini Block unreachable
+A01,N04,N15,,false,true,accessibility,Step-free only - no segment is verified yet so no route is expected
+E01,N03,N03,,false,false,edge_case,Start equals goal

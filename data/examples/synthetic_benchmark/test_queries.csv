@@ -1,0 +1,12 @@
+query_id,start,goal,notes
+Q01,gate,admin_entrance,short route
+Q02,parking_a,b_lab_2,"long route, two floors"
+Q03,east_gate,a_lab_1,"cross-campus, first floor"
+Q04,east_gate,parking_a,fewest hops (perimeter road) vs shortest distance
+Q05,library,cafeteria,alternative lawn routes
+Q06,a_lab_1,b_class_1,first-floor skybridge vs ground floor
+Q07,sports_ground,library,dead-end start
+Q08,admin_entrance,auditorium,medium route through lawns
+Q09,gate,b_lab_g,ground-floor laboratory
+Q10,parking_a,a_lab_g,parking to laboratory
+Q11,cafeteria,cafeteria,start equals goal

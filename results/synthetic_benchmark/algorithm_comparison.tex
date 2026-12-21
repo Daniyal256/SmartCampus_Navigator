@@ -1,0 +1,17 @@
+\begin{table}[!t]
+\centering
+\caption{Algorithm comparison on Synthetic benchmark campus - NOT an Air University map (synthetic data) (17 queries)}
+\label{tab:algorithm-comparison}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\hline
+Algorithm & Found & Shortest & Cost ratio & Expanded & Time ($\mu$s) & Peak (KiB) \\
+\hline
+BFS & 16/17 & 7 & 1.112 & 20.4 & 4.3 & 2.11 \\
+DFS & 16/17 & 2 & 3.074 & 15.9 & 5.1 & 1.33 \\
+UCS & 16/17 & 16 & 1.000 & 24.3 & 11.7 & 2.14 \\
+A* & 16/17 & 16 & 1.000 & 12.1 & 8.9 & 1.77 \\
+Bidirectional & 16/17 & 16 & 1.000 & 18.5 & 17.3 & 3.89 \\
+\hline
+\end{tabular}}
+\end{table}

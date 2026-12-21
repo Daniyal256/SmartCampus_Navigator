@@ -1,0 +1,479 @@
+{
+  "schema_version": 1,
+  "campus_id": "e9",
+  "name": "Air University E-9 | Draft walking simulation",
+  "status": "template",
+  "notes": "Draft simulation. E63 existence confirmed by a campus user. Alignment and lengths await survey. All stairs flags are simulation placeholders. No accessibility claims.",
+  "csv_coordinates": "local",
+  "origin": {
+    "latitude": 33.713734,
+    "longitude": 73.026449
+  },
+  "default_source_ids": [
+    "au_trace"
+  ],
+  "sources": [
+    {
+      "id": "au_trace",
+      "citation": "AU Walking Network.xlsx, nodes and trace_points. Air University sketch and Google Maps satellite view, 17 December 2026.",
+      "method": "Routing pins and planar polyline lengths from draft traces. Date refers to image review.",
+      "collected_on": "2026-12-17"
+    },
+    {
+      "id": "e63_confirmation",
+      "citation": "Campus user confirmation of the Futsal Ground to C Block connection on 21 December 2026.",
+      "method": "Existence only. Estimated two-way alignment around the pitch, rounded to the nearest millimetre. Length, alignment, stairs and accessibility await field checks.",
+      "collected_on": "2026-12-21"
+    },
+    {
+      "id": "osm_outlines",
+      "citation": "OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright. Individual way links in building_dimensions.csv.",
+      "method": "Local projection of nine named building outlines. Date is the mapping review date.",
+      "collected_on": "2026-12-17"
+    },
+    {
+      "id": "google_height_2023",
+      "citation": "Google Research, Open Buildings 2.5D Temporal V1, CC BY 4.0, modified Copernicus Sentinel-2 data. https://sites.research.google/gr/open-buildings/temporal",
+      "method": "Median positive model height in each outline on a local one-metre grid. Date is the 2023 raster epoch.",
+      "collected_on": "2023-06-30"
+    }
+  ],
+  "buildings": [
+    {
+      "id": "B02",
+      "name": "LTC Building",
+      "footprint_m": [
+        [
+          -82.03,
+          11.91
+        ],
+        [
+          -82.62,
+          9.53
+        ],
+        [
+          -102.35,
+          14.34
+        ],
+        [
+          -95.94,
+          41.01
+        ],
+        [
+          -87.19,
+          38.84
+        ],
+        [
+          -82.46,
+          40.42
+        ],
+        [
+          -76.37,
+          57.08
+        ],
+        [
+          -55.88,
+          51.43
+        ],
+        [
+          -57.94,
+          44.06
+        ],
+        [
+          -58.58,
+          40.1
+        ],
+        [
+          -53.8,
+          35.48
+        ],
+        [
+          -37.14,
+          43.62
+        ],
+        [
+          -29.28,
+          29.97
+        ],
+        [
+          -34.52,
+          8.48
+        ],
+        [
+          -54.96,
+          -4.39
+        ],
+        [
+          -70.83,
+          -0.52
+        ],
+        [
+          -68.6,
+          8.64
+        ]
+      ],
+      "height_m": 12.0,
+      "source_ids": [
+        "osm_outlines",
+        "google_height_2023"
+      ],
+      "notes": "2023 satellite estimate. Check shared facilities."
+    },
+    {
+      "id": "B07",
+      "name": "FMC",
+      "footprint_m": [
+        [
+          -152.99,
+          74.2
+        ],
+        [
+          -130.4,
+          44.73
+        ],
+        [
+          -169.27,
+          22.45
+        ],
+        [
+          -193.17,
+          58.86
+        ],
+        [
+          -182.62,
+          62.88
+        ]
+      ],
+      "height_m": 20.0,
+      "source_ids": [
+        "osm_outlines",
+        "google_height_2023"
+      ],
+      "notes": "2023 satellite estimate. Entrance unconfirmed."
+    },
+    {
+      "id": "B09",
+      "name": "NCSA",
+      "footprint_m": [
+        [
+          -216.53,
+          7.99
+        ],
+        [
+          -188.67,
+          24.42
+        ],
+        [
+          -208.33,
+          54.65
+        ],
+        [
+          -235.75,
+          36.73
+        ]
+      ],
+      "height_m": 8.0,
+      "source_ids": [
+        "osm_outlines",
+        "google_height_2023"
+      ],
+      "notes": "2023 satellite estimate. Entrance unconfirmed."
+    },
+    {
+      "id": "B10",
+      "name": "IAA",
+      "footprint_m": [
+        [
+          -137.02,
+          9.66
+        ],
+        [
+          -126.7,
+          16.21
+        ],
+        [
+          -118.76,
+          17.99
+        ],
+        [
+          -112.81,
+          18.59
+        ],
+        [
+          -108.64,
+          16.6
+        ],
+        [
+          -107.61,
+          14.53
+        ],
+        [
+          -104.63,
+          13.44
+        ],
+        [
+          -103.05,
+          7.08
+        ],
+        [
+          -102.35,
+          4.8
+        ],
+        [
+          -102.75,
+          -1.05
+        ],
+        [
+          -105.03,
+          -2.84
+        ],
+        [
+          -105.43,
+          -5.22
+        ],
+        [
+          -103.24,
+          -6.2
+        ],
+        [
+          -104.83,
+          -13.85
+        ],
+        [
+          -113.07,
+          -24.47
+        ],
+        [
+          -118.13,
+          -26.85
+        ],
+        [
+          -126.56,
+          -26.25
+        ],
+        [
+          -130.63,
+          -27.44
+        ],
+        [
+          -134.9,
+          -25.16
+        ],
+        [
+          -132.12,
+          -22.18
+        ],
+        [
+          -138.67,
+          -12.46
+        ],
+        [
+          -141.85,
+          -3.73
+        ],
+        [
+          -139.67,
+          4.6
+        ]
+      ],
+      "height_m": 23.5,
+      "source_ids": [
+        "osm_outlines",
+        "google_height_2023"
+      ],
+      "notes": "2023 satellite estimate. Entrance unconfirmed."
+    },
+    {
+      "id": "B15",
+      "name": "B Block",
+      "footprint_m": [
+        [
+          -270.24,
+          -7.73
+        ],
+        [
+          -255.44,
+          -28.02
+        ],
+        [
+          -254.22,
+          -27.05
+        ],
+        [
+          -237.39,
+          -13.69
+        ],
+        [
+          -224.69,
+          -3.6
+        ],
+        [
+          -219.04,
+          0.88
+        ],
+        [
+          -235.01,
+          22.14
+        ],
+        [
+          -250.81,
+          15.13
+        ]
+      ],
+      "height_m": 11.0,
+      "source_ids": [
+        "osm_outlines",
+        "google_height_2023"
+      ],
+      "notes": "2023 satellite estimate. Entrance unconfirmed."
+    },
+    {
+      "id": "B16",
+      "name": "A Block",
+      "footprint_m": [
+        [
+          -261.03,
+          -75.99
+        ],
+        [
+          -258.61,
+          -74.49
+        ],
+        [
+          -237.34,
+          -61.29
+        ],
+        [
+          -236.24,
+          -60.61
+        ],
+        [
+          -247.27,
+          -47.29
+        ],
+        [
+          -264.99,
+          -25.88
+        ],
+        [
+          -291.19,
+          -41.82
+        ],
+        [
+          -274.87,
+          -64.73
+        ]
+      ],
+      "height_m": 12.0,
+      "source_ids": [
+        "osm_outlines",
+        "google_height_2023"
+      ],
+      "notes": "2023 satellite estimate. Entrance unconfirmed."
+    },
+    {
+      "id": "B17",
+      "name": "Admin Block",
+      "footprint_m": [
+        [
+          -233.83,
+          -56.08
+        ],
+        [
+          -224.6,
+          -70.41
+        ],
+        [
+          -208.15,
+          -59.96
+        ],
+        [
+          -191.2,
+          -49.19
+        ],
+        [
+          -200.4,
+          -34.45
+        ],
+        [
+          -215.29,
+          -44.09
+        ]
+      ],
+      "height_m": 7.5,
+      "source_ids": [
+        "osm_outlines",
+        "google_height_2023"
+      ],
+      "notes": "2023 satellite estimate. Entrance unconfirmed."
+    },
+    {
+      "id": "B21",
+      "name": "C Block",
+      "footprint_m": [
+        [
+          -320.64,
+          -71.62
+        ],
+        [
+          -296.7,
+          -61.27
+        ],
+        [
+          -292.19,
+          -75.13
+        ],
+        [
+          -291.19,
+          -78.2
+        ],
+        [
+          -285.6,
+          -92.54
+        ],
+        [
+          -284.82,
+          -94.52
+        ],
+        [
+          -306.47,
+          -103.07
+        ]
+      ],
+      "height_m": 21.5,
+      "source_ids": [
+        "osm_outlines",
+        "google_height_2023"
+      ],
+      "notes": "2023 satellite estimate. Entrance unconfirmed."
+    },
+    {
+      "id": "B22",
+      "name": "Masjid",
+      "footprint_m": [
+        [
+          -335.54,
+          -19.66
+        ],
+        [
+          -313.29,
+          -9.45
+        ],
+        [
+          -296.6,
+          -41.21
+        ],
+        [
+          -322.57,
+          -53.5
+        ]
+      ],
+      "height_m": 19.5,
+      "source_ids": [
+        "osm_outlines",
+        "google_height_2023"
+      ],
+      "notes": "2023 satellite estimate. Entrance unconfirmed."
+    }
+  ]
+}

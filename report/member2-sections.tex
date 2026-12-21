@@ -1,0 +1,89 @@
+% Include the introduction before related work and move the dataset section
+% alongside the team's methodology. Merge the last paragraphs into shared sections.
+\section{Introduction}
+Visitors to Air University Islamabad may recognize a building on a campus map
+yet still have difficulty finding its entrance. A route to the centre of a
+building can lead a pedestrian to a wall. Smart Campus Navigator represents
+entrances, walkway junctions and destinations as points on a walking network.
+This representation lets the team compare search algorithms on the same
+routes and show how a closure changes the journey.
+
+\subsection{Problem Statement}
+Given a start, a destination and a set of unavailable paths, the planner must
+return a connected sequence of permitted walking segments and their total
+length, or indicate that the destination is unreachable. The route with the
+fewest segments can differ from the shortest route in metres.
+
+\section{Campus Dataset and Mapping Methodology}
+The team numbered 25 destinations on a hand-drawn campus sketch. The mapping
+workbook retains the supplied geographic pins alongside proposed routing
+coordinates. Eighteen destinations use candidate access points. An additional
+24 junctions bring the draft network to 49 nodes and 63 two-way
+connections. Each pair appears once in the edge table. The geometry contains
+228 ordered points forming 165 segments.
+
+The source workbook records five Google Maps distance measurements and
+57 satellite trace estimates.\footnote{\raggedright Air University project team,
+\emph{AU Walking Network}, sheets nodes, connections and trace\_points.
+Google Maps satellite imagery reviewed 17 December 2026,
+https://maps.google.com/ (33.713734 N, 73.026449 E).}
+The main entrance defines the local origin. A campus-scale equirectangular
+projection converts longitude and latitude offsets to eastward and northward
+distances in metres. The draft assumes a level plane.
+
+Fifteen source lengths fell below the straight-line distance between their
+routing points. To keep the original readings available for review, the
+simulation uses a separate set of weights. For each original path with successive
+projected points $p_0,\ldots,p_k$, the weight is
+$\sum_{i=1}^{k}\lVert p_i-p_{i-1}\rVert_2$, rounded upward to a millimetre
+for numerical consistency. This preserves the straight-line lower bound
+used by A*. The traces approximate the paths and require field checks.
+
+A campus user confirmed a link between Futsal Ground and C Block after
+the workbook was prepared. E63 models this link with six points along the
+north and west sides of the pitch. Its 57.544~m weight is the estimated
+polyline length rounded to the nearest millimetre. It exceeds the
+48.430~m straight-line distance. The precise alignment, length, stairs and
+accessibility remain unverified.
+
+The draft forms one connected component. Ten fixed queries include adjacent
+destinations and cross-campus journeys. Closing the library--auditorium
+segment provides a detour test. Closing the only parking link provides an
+unreachable case. These tests establish graph behaviour only. Public access,
+stairs, elevations and building dimensions still require on-site confirmation.
+
+\subsection{Building Outlines and Route Review}
+Nine named outlines from OpenStreetMap were projected into the local
+coordinate frame.\footnote{\raggedright Map data \copyright{} OpenStreetMap contributors,
+ODbL 1.0, https://www.openstreetmap.org/copyright. Individual way identifiers
+appear in the building register.}
+The smallest enclosing rectangle tested along the convex hull edge directions
+gave approximate exterior dimensions. For example, the administration block
+spans about 39.8 by 17.4 metres. For each outline, the draft model uses the
+median positive height from the 2023 Google Open Buildings raster, sampled
+on a one-metre grid.\footnote{\raggedright Google Research, Open Buildings 2.5D Temporal
+V1, CC BY 4.0. Contains modified Copernicus Sentinel-2 data (2023).
+https://sites.research.google/gr/open-buildings/temporal.}
+The nine estimates range from 7.5 to 23.5 metres above local terrain.
+The raster has an effective resolution of about four metres. Roof offsets
+and changes since 2023 limit its use for individual buildings. The model
+uses these estimates only for exterior visualization. Floor counts and
+heights lack field confirmation.
+
+Sampling path traces at intervals of at most 0.25 metres identified
+13 segments entering mapped outlines. Potential explanations include
+covered passages, misplaced pins and tracing errors. Excluding all 13
+would disconnect five destinations from the main entrance. These segments
+therefore have priority for site review.
+
+\paragraph{Ethics and limitations}
+An inaccurate entrance or missing stair record can disproportionately affect
+people with limited mobility. At Air University in Pakistan, as on other
+campuses, the team should check local access rules and involve campus users
+in reviewing routes. The draft records accessibility as unknown throughout.
+Public materials should omit private information and restricted areas.
+
+\paragraph{Contribution and AI assistance}
+Member 2 supplied the hand-drawn map and destination coordinates.
+OpenAI Codex assisted with dataset conversion, trace calculations, satellite
+height estimates, validation and drafting these sections.
