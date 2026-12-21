@@ -19,6 +19,7 @@ from frontend.campus_data import E9, load_e9
 from visualization.route_geometry import load_traces
 from site_details import facade, landscape
 from facilities import build_facilities
+from masjid import roof_features
 from facility_plan import SITES, SHARED, check_layout, inventory, rect
 from views import arrange, make_labels
 import surfaces
@@ -26,7 +27,7 @@ import surfaces
 
 MODEL = ROOT / "blender" / "e9_campus.blend"
 COLLECTIONS = ("Buildings", "Architectural_Details", "Ground", "Walking_Paths", "Facilities",
-               "Landscape", "Destination_Markers", "Junction_Markers", "Labels",
+               "Landscape", "Destination_Markers", "Junction_Markers", "Labels", "Roof_Details",
                "Reference_Geometry", "Preview", "Review_Flags", "Label_Plates")
 PATH_WIDTH = 2.0  # Illustration only. Never used for routing.
 
@@ -114,7 +115,7 @@ def paths(campus, flagged, traces):
     # A separate, shallow display cross-section leaves the centreline at Z=0.
     half = PATH_WIDTH / 2
     profile = poly("Reference_Geometry", "Walkway profile",
-                   [(-half, 0, 0), (half, 0, 0), (half, 0.04, 0), (-half, 0.04, 0)])
+                   [(-half, 0, 0), (-half, 0.04, 0), (half, 0.04, 0), (half, 0, 0)])
     profile.data.splines[0].use_cyclic_u = True
     profile.hide_render = True
     profile.hide_set(True)
@@ -170,8 +171,9 @@ def preview_setup(scene):
     sun = add("Preview", "Daylight", bpy.data.lights.new("Daylight", "SUN"))
     sun.location = (-150, -60, 140)
     sun.rotation_euler = Vector((0.55, 0.35, -1)).to_track_quat("-Z", "Y").to_euler()
-    sun.data.energy = 3.9
-    sun.data.angle = 0.106
+    sun.data.energy = 3.55
+    sun.data.color = (1,.944,.85)
+    sun.data.angle = .145
     scene.world = bpy.data.worlds.new("Sky")
     scene.world.color = (0.44, 0.52, 0.63)
     scene.view_settings.look = "AgX - Medium High Contrast"
@@ -184,7 +186,7 @@ def preview_setup(scene):
     scene.render.resolution_x, scene.render.resolution_y = 2240, 1400
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
-    scene.render.filepath = "//../docs/renders/phase4e/plan.png"
+    scene.render.filepath = "//../docs/renders/final-refinement/plan.png"
     bpy.context.view_layer.update()
     arrange(scene, "plan")
     for screen in bpy.data.screens:
@@ -219,14 +221,18 @@ def build(campus, flagged, traces, register):
     for name in COLLECTIONS:
         scene.collection.children.link(bpy.data.collections.new(name))
 
-    wall = material("Plaster", (.88,.81,.68))
-    stone = material("Light stone", (.72,.58,.43))
+    material("Plaster", (.88,.81,.68))
+    material("Light stone", (.72,.58,.43))
     roof = material("Roof", (.29,.33,.37))
     ground = material("Flat reference surface", (.65,.67,.64))
     for name, color in {
         "Limestone": (.91,.86,.77), "Brick": (.48,.135,.07),
         "Sandstone": (.62,.39,.19), "Slate": (.045,.075,.10),
-        "Glass": (.032,.10,.14), "Sky glass": (.071,.165,.215),
+        "Glass": (.041,.103,.16), "Sky glass": (.118,.237,.31),
+        "Marine glass": (.039,.155,.221), "Clay brick": (.48,.17,.083),
+        "Ivory": (.91,.824,.68), "Walnut": (.17,.059,.022),
+        "Turquoise": (.028,.244,.222), "Patina": (.072,.38,.32),
+        "Teal tile": (.009,.105,.112), "Brass": (.67,.395,.113),
         "Bronze": (.36,.20,.089), "Asphalt": (.17,.18,.19),
         "Blossom": (.54,.22,.18), "Hedge": (.09,.21,.058),
         "Lawn": (.22,.395,.13), "Sage": (.31,.46,.19),
@@ -237,10 +243,14 @@ def build(campus, flagged, traces, register):
         material(name, color)
     bounds = [p for points in traces.values() for p in points]
     bounds.extend((*p,0) for site in SITES.values() for p in rect(site))
+    cladding = {"B07":"Light stone","B09":"Sandstone","B10":"Ivory","B16":"Light stone",
+                "B17":"Ivory","B21":"Light stone","B22":"Ivory"}
     for b in campus.data["buildings"]:
         key, ring, height = b["id"], b["footprint_m"], b["height_m"]
-        obj = prism("Buildings", key, ring, height, stone if key in ("B09","B16","B21") else wall, roof)
+        obj = prism("Buildings", key, ring, height, bpy.data.materials[cladding.get(key,"Plaster")], roof)
         facade(b, campus.nodes[register[key]["entrance_node"]]["position_m"])
+        if key == "B22":
+            roof_features(b)
         obj["building_name"] = b["name"]
         obj["estimated_height_m"] = height
         obj["outline_source"] = register[key]["source"]

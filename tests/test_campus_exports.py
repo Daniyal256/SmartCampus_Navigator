@@ -24,7 +24,7 @@ class CampusExports(TestCase):
     def test_layers_and_materials(self):
         self.assertEqual(len(self.meshes), len(self.data["meshes"]))
         self.assertEqual(Counter(m["category"] for m in self.meshes.values()),
-                         dict(building=9, facade=9, landscape=2, ground=1,
+                         dict(building=9, facade=9, roof_detail=1, landscape=2, ground=1,
                               path=62, destination=25, junction=24))
         for color in self.data["materials"].values():
             self.assertRegex(color, "^#[0-9a-f]{6}$")
@@ -73,6 +73,38 @@ class CampusExports(TestCase):
             for x,y in building["footprint_m"]:
                 for z in (0, height):
                     self.assertLess(min(math.dist(v, (x,y,z)) for v in xyz), .00004)
+
+    def test_masjid_ornaments_above_preserved_roof(self):
+        from blender.facility_plan import inside
+
+        building = next(b for b in self.campus.data["buildings"] if b["id"] == "B22")
+        ornaments = self.meshes["B22 roof ornaments"]
+        self.assertEqual(ornaments["category"], "roof_detail")
+        self.assertEqual(ornaments["building_id"], "B22")
+        self.assertTrue(ornaments["illustrative"])
+        self.assertEqual(building["height_m"], 19.5)
+        heights = [p[2] for p in ornaments["vertices"]]
+        self.assertEqual((min(heights), max(heights)), (19.5, 36.5))
+        self.assertEqual(ornaments["dome_top_m"], 31.0)
+        self.assertEqual(ornaments["minaret_top_m"], max(heights))
+        self.assertTrue(all(inside(p, building["footprint_m"]) for p in ornaments["vertices"]))
+        self.assertTrue({"Ivory","Brass","Teal tile","Turquoise"} <= set(ornaments["face_materials"]))
+
+    def test_paving_surface_winding_and_c_block_connections(self):
+        for edge in self.campus.data["edges"]:
+            record = self.meshes[edge["id"]]
+            top = 0
+            for tri in record["faces"]:
+                a,b,c = (record["vertices"][i] for i in tri)
+                if min(a[2],b[2],c[2]) > .039:
+                    top += 1
+                    self.assertGreater((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]),
+                                       0, edge["id"])
+            self.assertEqual(top, 2*(len(record["centerline"])-1))
+        self.assertEqual(self.meshes["E52"]["centerline"][0], self.meshes["N21"]["position"])
+        self.assertEqual(self.meshes["E56"]["centerline"][-1], self.meshes["N21"]["position"])
+        self.assertEqual(self.meshes["E48"]["centerline"][-1], self.meshes["N19"]["position"])
+        self.assertNotIn("E63", self.meshes)
 
     def test_landscaping_clearance(self):
         traces = load_traces(self.campus, E9 / "path_points.csv")
@@ -127,6 +159,13 @@ class CampusExports(TestCase):
                 indices = unpack(primitive["indices"])
                 self.assertEqual(len(indices) % 3, 0)
                 self.assertTrue(all(i < len(vertices) for i, in indices))
+                if source["category"] == "path":
+                    # glTF uses Y up. Check the actual indexed triangles after export.
+                    for i in range(0, len(indices), 3):
+                        a,b,c = (vertices[j] for j, in indices[i:i+3])
+                        if min(a[1],b[1],c[1]) > .039:
+                            self.assertGreater((b[2]-a[2])*(c[0]-a[0])-(b[0]-a[0])*(c[2]-a[2]),
+                                               0, node["name"])
                 count += len(indices)//3
                 # Undo Blender's Z-up to glTF Y-up mapping.
                 positions.update((round(x,6), round(-z,6), round(y,6)) for x,y,z in vertices)
@@ -159,7 +198,8 @@ class CampusExports(TestCase):
         for texture in doc["textures"]:
             self.assertIn(texture["source"], range(len(doc["images"])))
         materials = {m["name"]: m for m in doc["materials"]}
-        for key in ("Brick", "Campus", "Lawn", "Roof B02", "Light stone", "Candidate walkway"):
+        for key in ("Brick", "Clay brick", "Ivory", "Campus", "Lawn", "Roof B02",
+                    "Roof B22", "Light stone", "Candidate walkway"):
             material = materials[key]
             pbr = material["pbrMetallicRoughness"]
             for channel in (pbr["baseColorTexture"], pbr["metallicRoughnessTexture"],

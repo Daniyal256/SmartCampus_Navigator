@@ -14,7 +14,6 @@ STYLES = {
     "B09": ("Slate", 3.1, .62, 2), "B10": ("Slate", 2.6, .93, 5),
     "B15": ("Brick", 3.8, .67, 2), "B16": ("Sandstone", 4.6, .78, 3),
     "B17": ("Sandstone", 3.9, .82, 4), "B21": ("Brick", 3.4, .61, 2),
-    "B22": ("Sandstone", 3.2, .40, 1),
     "F08": ("Brick", 2.8, .85, 3), "F12": ("Brick", 3.2, .7, 2),
     "F13": ("Sandstone", 3.5, .71, 2), "F14": ("Bronze", 2.9, .78, 3),
     "F18": ("Sandstone", 2.85, .86, 3), "F24": ("Brick", 2.75, .86, 3),
@@ -74,7 +73,10 @@ def lettering(batch, xyz, name, centre, width, z, depth):
 def facade(building, pin):
     key = building["id"]
     h = building["height_m"]
-    accent, spacing, fraction, interval = STYLES[key]
+    if key == "B22":
+        from masjid import arcade
+    else:
+        accent, spacing, fraction, interval = STYLES[key]
     ring = [Vector(p) for p in building["footprint_m"]]
     if sum(a.cross(b) for a, b in zip(ring, ring[1:] + ring[:1])) < 0:
         ring.reverse()
@@ -109,6 +111,9 @@ def facade(building, pin):
                 batch.face(color, [p, s, xyz(left, top, 0), xyz(left, bottom, 0)])
                 batch.face(color, [r, q, xyz(right, bottom, 0), xyz(right, top, 0)])
 
+        if key == "B22":
+            arcade(batch,xyz,panel,length,i==entry)
+            continue
         if length < .55:
             continue
         panel("Slate", .02, length-.02, .02, .53, .06)
@@ -126,18 +131,13 @@ def facade(building, pin):
         if curtain:
             panel("Glass", .09, length-.09, .51, h-.85, .02)
         if key in ("B02","B15","B21"):
-            panel("Brick", .08, length-.08, .54, h-.86, .012)
-        if key == "B22":
-            for level in (.19, .81, .85, .90):
-                panel("Bronze", .06,length-.06,h*level,h*level+.18,.25, True)
+            panel("Clay brick" if key=="B15" else "Brick", .08, length-.08, .54, h-.86, .012)
         # Graphic rhythms on the shell only, no interior storeys.
-        bands = 1 if key == "B22" else max(1, round((h-1.2)/3.9))
+        bands = max(1, round((h-1.2)/3.9))
         step = (h-1.6)/bands
         for k in range(bands):
             z = .65+k*step
             low, high = z+.22*step, z+.79*step
-            if key == "B22":
-                low, high = .3*h, .74*h
             if curtain:
                 low, high = z+.045*step, z+.93*step
             if key == "B16":
@@ -167,8 +167,9 @@ def facade(building, pin):
                               centre,span*1.8,3.46,1.365)
                     continue
                 panel("Slate", x0-.05, x1+.05, low-.08, high+.08, .045)
-                panel("Glass" if (j*7+k+i)%5 else "Sky glass", x0, x1, low, high, .063)
-                frame = "Bronze" if key in ("B07","B17","B22") else "Slate"
+                glass = "Marine glass" if key in ("B10","B16") else "Glass"
+                panel(glass if (j*7+k+i)%5 else "Sky glass", x0, x1, low, high, .063)
+                frame = "Bronze" if key in ("B07","B17") else "Slate"
                 panel(frame, centre-.039, centre+.039, low, high, .115)
                 panel(frame, x0,x1, high-.49, high-.42, .115)
                 if not curtain:
@@ -179,10 +180,6 @@ def facade(building, pin):
                         panel("Limestone", x-.07,x+.07,low+.04,high,depth*.71, True)
                 else:
                     panel("Bronze", x0-.034,x0+.034,z,z+step,.19,True)
-                if key=="B22":
-                    for f in range(1,9):
-                        bar = low+(high-low)*f/9
-                        panel("Bronze",x0,x1,bar,bar+.08,.22)
         for j in range(0, bays+1, interval):
             x = .45 + j*bay
             width = min(.38, .43*bay*(1-fraction))

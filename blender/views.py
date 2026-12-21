@@ -9,9 +9,8 @@ from mathutils import Quaternion, Vector
 VIEWS = {
     "overview": ((.69, -1, 1.08), (), 0),
     "plan": ((0, 0, 1), (), 0),
-    "ltc-iaa": ((.32, -1, .43), ("B02", "B10"), 120),
-    "central-west": ((.54, -1, .63), ("B15", "B16", "B17", "B21", "B22"), 158),
-    "facilities": ((.9, -.48, 1.48), ("F19","F20","F23","F25","F08","F12","F18","F24"), 0),
+    "masjid": ((.085,-1,.39), ("B22","B22 roof ornaments"), 59),
+    "c-block": ((.36,-1,1.58), ("B21","F19","E48","E52","E55","E56"), 88),
 }
 
 
@@ -50,13 +49,17 @@ def make_labels(records, material, add, mesh_object):
 
 
 def arrange(scene, view):
+    # Architectural cutaway for the detail plate only. Keep C Block shadows.
+    for name in ("B21","Facade B21"):
+        scene.objects[name].visible_camera = view != "masjid"
     eye, focus, minimum = VIEWS[view]
     eye = Vector(eye).normalized()
     rotation = Quaternion() if view == "plan" else eye.to_track_quat("Z", "Y")
     camera = scene.camera
     camera.rotation_euler = rotation.to_euler()
     objects = [scene.objects[key] for key in focus] if focus else [scene.objects["Ground surface"]]
-    points = [rotation.inverted() @ (obj.matrix_world @ v.co) for obj in objects for v in obj.data.vertices]
+    points = [rotation.inverted() @ (obj.matrix_world @ v.co.xyz) for obj in objects
+              for v in (obj.data.splines[0].points if obj.type=="CURVE" else obj.data.vertices)]
     x, y, _ = zip(*points)
     centre = Vector(((min(x)+max(x))/2, (min(y)+max(y))/2, 0))
     camera.location = rotation @ centre + 650*eye
@@ -79,13 +82,11 @@ def arrange(scene, view):
         plate.scale = (w, h, 1)
         # Reject edge-clipped labels, then find the closest non-overlapping row.
         skip = abs(x)+w > .495*span or abs(y)+h > .305*span
-        if not primary and view in ("overview","central-west"):
+        if view == "masjid" or (not primary and view == "overview"):
             skip = True
-        if view == "ltc-iaa" and not primary and key not in ("N03","N04","N05","N06","N11","N24"):
+        if view == "c-block" and key not in ("N19","B21"):
             skip = True
         if focus and key.startswith("B") and key not in focus:
-            skip = True
-        if view == "facilities" and key in ("N03","N04","N05","N06"):
             skip = True
         # Give small sites breathing room. A stem always ends at the true projected anchor.
         offset = 0 if key.startswith("B") or key in ("N03","N04","N05") else 38
@@ -93,6 +94,10 @@ def arrange(scene, view):
             offset = 72 if view == "plan" else 93
         if key == "N01":
             offset = 64
+        if key == "B22":
+            offset = 87 if view=="overview" else 69
+        if view=="c-block" and key=="N19":
+            offset = 193
         if key in ("N19","N20","N25","N03","N24","N11","N18"):
             offset *= -1
         for step in (0, 1, -1, 2, -2, 3, -3):
@@ -122,7 +127,7 @@ def arrange(scene, view):
 
 if __name__ == "__main__":
     scene = bpy.context.scene
-    folder = Path(__file__).resolve().parents[1] / "docs" / "renders" / "phase4e"
+    folder = Path(__file__).resolve().parents[1] / "docs" / "renders" / "final-refinement"
     folder.mkdir(parents=True, exist_ok=True)
     for name in VIEWS:
         arrange(scene, name)

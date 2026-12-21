@@ -17,6 +17,7 @@ from validate_campus import validate
 
 
 LAYERS = {
+    "Roof_Details": "roof_detail",
     "Buildings": "building", "Architectural_Details": "facade", "Ground": "ground",
     "Landscape": "landscape", "Walking_Paths": "path",
     "Destination_Markers": "destination", "Junction_Markers": "junction",

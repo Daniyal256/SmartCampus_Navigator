@@ -15,12 +15,14 @@ ROOT = Path(__file__).resolve().parent / "materials"
 MANIFEST = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
 # texture name, repeat length in metres, optional target sRGB tint
 SURFACES = {
-    "Brick": ("red_brick_03", 1.35, None),
+    "Brick": ("red_brick_03", 1.62, None),
+    "Clay brick": ("red_brick_03", 1.62, (176,91,63)),
+    "Ivory": ("concrete_wall_004", 2.7, (241,227,198)),
     "Light stone": ("concrete_wall_004", 3.3, (215, 187, 147)),
     "Sandstone": ("concrete_wall_004", 2.5, (189, 143, 95)),
     "Plaster": ("concrete_wall_004", 3.3, (236, 224, 203)),
     "Asphalt": ("asphalt_02", 4, None),
-    "Candidate walkway": ("pavement_02", 2.15, (221, 215, 202)),
+    "Candidate walkway": ("pavement_02", 1.68, (216, 205, 182)),
     "Campus": ("aerial_grass_rock", 20, (139, 155, 99)),
     "Lawn": ("aerial_grass_rock", 13, (105, 139, 67)),
     "Sage": ("aerial_grass_rock", 11, (122, 149, 69)),
@@ -126,7 +128,11 @@ def roof_map(ring, name):
     grey[distance<.81] -= 22
     grey[distance<.45] = 222
     grey[distance<.14] = 109
-    rgb = np.stack([grey*.95,grey,grey*1.025],axis=2)
+    tint = {"B02":(1.04,.99,.92), "B07":(.79,.86,.92), "B09":(1,.91,.78),
+            "B10":(.78,.89,.96), "B15":(1.07,.89,.75), "B16":(.91,.93,.93),
+            "B17":(1.16,1.08,.94), "B21":(.83,.82,.81), "B22":(1.31,1.23,1.06),
+            "F18":(.63,.83,.78), "F08":(.94,.69,.56), "F24":(.94,.69,.56)}
+    rgb = grey[:,:,None] * np.array(tint.get(name,(1.07,1,.92)))
     if name in SOLAR:
         # Bake repeated blue-glass modules into the roof, retaining the source height.
         t = np.radians(SOLAR[name])
@@ -163,9 +169,9 @@ def leaves():
         canopy[mask,:3] = tex[b[mask],a[mask],:3]*(.85+i*.10)
         canopy[mask,3] = 255
     lum = canopy[:,:,1]
-    for key,tint in {"Leaf":(.81,1.11,.41), "Olive":(1.18,1.26,.57),
-                     "Pine":(.42,.78,.55), "Blossom":(1.53,.85,1.0),
-                     "Hedge":(.58,.89,.32)}.items():
+    for key,tint in {"Leaf":(.63,.98,.42), "Olive":(1.01,1.12,.57),
+                     "Pine":(.38,.74,.53), "Blossom":(1.56,.68,.86),
+                     "Hedge":(.46,.81,.36)}.items():
         rgba = canopy.copy()
         rgba[:,:,:3] = (lum[:,:,None]+26)*tint
         mat = bpy.data.materials[key]
@@ -201,7 +207,10 @@ def ground_map(buildings, traces):
     def sample(px,py,s):
         return texture[(py*s).astype(int)%1024,(px*s).astype(int)%1024] - texture.mean()
     noise = .34*sample(x,y,45)+.32*sample(x+y,y-x,12)+.32*sample(x,y,5)
-    rgb = noise[:,:,None]+np.array([132,153,92],dtype=np.float32)
+    # Blend broad patches and small tufts using the same grass samples in both exports.
+    patch = np.clip(sample(x+y*.43,y-x*.43,1.85)/43,-1,1)
+    rgb = noise[:,:,None]+np.array([111,143,79],dtype=np.float32)
+    rgb += patch[:,:,None]*[26,16,6]
     courts = (walls < 4.1) | ((x > -16)&(abs(y)<8)) | ((x < -263)&(y < -120))
     paving = 175 + .3*noise - 15*((x%2.1<.17)|(y%2.1<.17))
     rgb[courts] = paving[courts,None] + [9,6,0]
@@ -258,7 +267,7 @@ def apply(scene, buildings, traces):
         path = source(asset, channel)
         if tint:
             lum = pixels(path,512)[:,:,:3].mean(axis=2)
-            strength = .85 if name == "Campus" else .59
+            strength = {"Candidate walkway":1.04,"Clay brick":1.05,"Ivory":.36}.get(name,.67)
             rgb = np.array(tint) + (lum-lum.mean())[:,:,None]*strength
             img = packed(name+".png",rgb)
         else:
@@ -290,8 +299,9 @@ def apply(scene, buildings, traces):
     for obj in scene.objects:
         if obj.type == "MESH":
             project(obj.data)
-    for name,metal,rough in [("Glass",.48,.19),("Sky glass",.43,.22),
-                              ("Slate",.47,.38),("Bronze",.69,.32)]:
+    for name,metal,rough in [("Glass",.35,.145),("Sky glass",.34,.18),("Marine glass",.41,.13),
+                              ("Turquoise",.29,.38),("Patina",.4,.36),("Brass",.71,.29),
+                              ("Teal tile",.12,.25),("Slate",.47,.38),("Bronze",.63,.32)]:
         bsdf = bpy.data.materials[name].node_tree.nodes.get("Principled BSDF")
         bsdf.inputs["Metallic"].default_value = metal
         bsdf.inputs["Roughness"].default_value = rough
@@ -302,4 +312,4 @@ def apply(scene, buildings, traces):
     sky.image.pack()
     sky.location = (-600,0)
     tree.links.new(sky.outputs[0],tree.nodes["Background"].inputs["Color"])
-    tree.nodes["Background"].inputs["Strength"].default_value = .42
+    tree.nodes["Background"].inputs["Strength"].default_value = .54

@@ -10,7 +10,7 @@ import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from generate_campus import COLLECTIONS, build, inputs
-from facility_plan import check_layout, inventory
+from facility_plan import check_layout, inventory, inside
 from core.alignment import ModelAlignment
 from core.coordinates import node_position
 
@@ -79,6 +79,14 @@ def validate(scene, campus, flagged, traces, register):
     check({o["edge_id"] for o in collections["Review_Flags"].objects} == flagged, "Review overlay")
     for building in campus.data["buildings"]:
         check_building(scene.objects[building["id"]], building)
+        if building["id"] == "B22":
+            detail = records["N22"]["roof_detail"]
+            crown = collections["Roof_Details"].objects[detail["id"]]
+            xyz = [crown.matrix_world @ v.co for v in crown.data.vertices]
+            check(crown["illustrative"] and crown["building_id"]=="B22", "Masjid ownership")
+            check(all(inside(p,building["footprint_m"]) for p in xyz), "Roof overhang")
+            check(min(p.z for p in xyz)==HEIGHTS["B22"] and max(p.z for p in xyz)==detail["top_m"],
+                  "Illustrative roof height")
 
     # Identity is a design constraint, not independent field calibration.
     frame = ModelAlignment()
@@ -112,6 +120,9 @@ def validate(scene, campus, flagged, traces, register):
                   key + " invalid walking surface")
             check(math.isclose(max(v.co.z for v in surface.vertices), 0.04, abs_tol=1e-5),
                   key + " profile orientation")
+            tops = [p for p in surface.polygons if p.center.z > .039]
+            check(len(tops)==len(points)-1 and all(p.normal.z>.999 for p in tops),
+                  key + " paving must face upward")
         finally:
             evaluated.to_mesh_clear()
     check(total == 222, "Point count")

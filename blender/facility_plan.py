@@ -66,6 +66,11 @@ def inventory(campus, register):
                         height_m=b["height_m"], anchor_xyz=[*xy,b["height_m"]],
                         evidence=row["source"], confidence="mapped outline; estimated height",
                         solar_illustration=code in SOLAR, limitations="2023 model estimate. Door and facade unverified.")
+            if code == "B22":
+                item["roof_detail"] = dict(id="B22 roof ornaments", dome_extra_m=11.5,
+                                           minaret_extra_m=17, top_m=36.5, illustrative=True)
+                item["limitations"] += (" Arches, pattern, palette, dome and minaret are illustrative."
+                                        " No verified exterior photograph.")
         elif key in SHARED:
             item.update(kind="shared_poi", building_id="B02", dimensions_m=None, height_m=None,
                         anchor_xyz=[*SHARED[key],12], source="Numbered sketch and B02 outline",

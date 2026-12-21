@@ -49,9 +49,12 @@ for a stationary journey or an empty tuple when unreachable. Filters are
 applied by the agent before assembly. Use result.distance_m for costs.
 No model alignment is declared. The existing 2D graph remains schematic.
 
-## E-9 campus model (Phase 4E)
+## E-9 campus model and final visual refinement
 
-[Open the editable model](../blender/e9_campus.blend) or inspect the Cycles renders
+[Open the editable model](../blender/e9_campus.blend) or review the final
+[overview](renders/final-refinement/overview.png), [plan](renders/final-refinement/plan.png),
+[Masjid](renders/final-refinement/masjid.png) and [C Block and futsal area](renders/final-refinement/c-block.png).
+Checkpoint `a4e283928dee65a2eaab8c6317e3070375d54333` preserves the Phase 4E model and its earlier Cycles renders
 [overview](renders/phase4e/overview.png), [north-up plan with all 25 destinations](renders/phase4e/plan.png),
 [LTC and IAA](renders/phase4e/ltc-iaa.png), [central and western campus](renders/phase4e/central-west.png)
 and [facilities](renders/phase4e/facilities.png).
@@ -84,9 +87,9 @@ checks it against the dataset, then compares it with a fresh build in memory.
 
 Run each command separately and check for a successful exit before proceeding.
 The export script bakes geometry in its own background process without saving
-changes to the BLEND. The optional views command renders five 2240 × 1400
+changes to the BLEND. The optional views command renders four 2240 × 1400
 Cycles images. Repeatability checks compare objects, coordinates, topology,
-materials, UVs and hashes of 41 packed images. Blender binary headers can vary.
+materials, UVs and hashes of 43 packed images. Blender binary headers can vary.
 Use Material Preview or Rendered shading for textures and foliage transparency.
 Solid shading shows the underlying card geometry. Packed maps are embedded in
 the editable file. The source maps under `blender/materials/` are needed for
@@ -207,6 +210,50 @@ B15 and B16 share a procedural pattern baked into roof maps. The image
 suggests dark ordered patches. Their identity, counts and technical layout
 are unconfirmed. This treatment adds no roof height or extra triangles.
 
+### C Block and Futsal Ground review
+
+The green circle in the local review screenshot `references/image.png`
+spans two issues. The original pavement bevel wound its top faces downwards.
+Reversing the profile makes the 2 m surfaces face up in Blender and the
+exported triangles, retaining every path sample, profile size and graph
+weight. The same pavement texture and scale are applied to all 62 paths.
+
+There is also a genuine gap in the graph. E48 ends at N19. E56 from the
+Masjid and E52 from the south approach meet at N21, the candidate C Block
+access point. The graph and CSV traces support N19 → N40 → N41 → N42 → N21
+via E48, E49, E55 and E52 (108.679 m using stored costs). The 2D graph
+and exported geometry retain this topology. N21 lies outside the footprint.
+No surveyed connection from this pin to a door is available.
+
+**E63 is a proposal only.** The numbered sketch places the two destinations
+near one another. The satellite reference does not establish continuity or
+accessibility. One possible route skirts the north and west sides of the
+modelled pitch. In local metres its XY points would be
+`N19 (−234.251353, −84.530500) → (−250, −83) → (−265, −86) → (−267, −99) → (−272, −104) → N21 (−276.419556, −108.348486)`.
+Summing the five Euclidean segments gives an illustrative **57.544 m**.
+The proposed 2 m strip clears the modelled court and nearby obstacles.
+Verify the walkway, junctions, stairs and public access before any adoption.
+E63 is excluded from the dataset, renders, exports, search and benchmarks.
+
+### Masjid and material treatment
+
+No reliable public exterior photograph could be matched to this E-9 Masjid.
+The double arcade, star inlays, paired columns, walnut-coloured doors, signage,
+ivory finish and turquoise roof ornaments are design interpretations.
+The original B22 polygon, 19.5 m base height and N22 pin are unchanged.
+`Roof_Details` contains one independently switchable object owned by B22.
+The dome rises 11.5 m above the roof to 31 m and the minaret rises 17 m
+to 36.5 m, both including finials. All roof vertices lie inside the outline.
+In the dedicated Masjid detail render only, foreground C Block is hidden
+from the camera while casting shadows. The full model retains both buildings.
+
+Red-brown and terracotta brick, ivory and warm stone, two blue glazing
+finishes and varied roof tints distinguish building groups. These are
+illustrative selections using the existing licensed materials. Grass blends
+larger patches with small-scale texture. Cooler foliage and rose-toned
+plantings sit under warmer sunlight, softer shadows and brighter sky fill.
+The GLB carries material maps and surface properties. The viewer supplies lighting.
+
 ### Architectural and landscape assumptions
 
 `site_details.py` walks each oriented polygon edge and uses its tangent,
@@ -228,7 +275,7 @@ sandstone, blue-grey glazing, slate trim and grey roofs.
 | A Block | Horizontal dark spandrel bands, wide glazing and sandstone divisions |
 | Admin | Low horizontal bands, sheltered entrance and Air University sign |
 | C Block | Repeated brick divisions with deep white frames on light stone |
-| Masjid | Tall screened openings and bronze cornice strips, existing roof envelope only |
+| Masjid | Pointed arches, stars, teal frieze, ribbed dome and slender minaret |
 
 The sketches suggest open areas and sports and parking locations, but do
 not establish planting plans. A seeded layout clusters 98 trees of varying
@@ -271,7 +318,7 @@ applies to their asset files only. The campus data credits below remain separate
 | Kloofendal 48d Partly Cloudy (Pure Sky) | Greg Zaal, Jarod Guest | Blender environment lighting |
 
 `surfaces.py` uses planar or face-tangent metric UVs. Paving repeats at about
-2.15 m, brick at 1.35 m, stone at 2.5–3.3 m. A 2048 × 1344 ground bake uses
+1.68 m, brick at 1.62 m, stone at 2.5–3.3 m. A 2048 × 1344 ground bake uses
 distance to source segments and wall edges. Roof seams, weathering, flashing
 and perimeter shading are baked per polygon, preserving the height envelope.
 The 1K source maps are packed directly or resampled to 512 px for repeated
@@ -284,24 +331,24 @@ settings. Supply separate environment lighting in Three.js.
 
 [GLB](../blender/e9_campus.glb) is glTF 2.0 with metre units. Blender maps
 local (x, y, z) to glTF (x, z, −y), with Y up. To recover the local frame,
-use (X, −Z, Y) on glTF points. The 23,045,884-byte GLB has 132 mesh nodes,
-107,928 triangles, 304 material primitives, 216,855 primitive position entries
-and 40 embedded images. Normals, UV seams and material boundaries split vertices.
-The editable file contains 240 objects and takes 19,121,035 bytes. Level 2
-used 20,496,484 GLB bytes and 99,107 triangles. Sizes describe this build.
+use (X, −Z, Y) on glTF points. The 26,908,336-byte GLB has 133 mesh nodes,
+124,262 triangles, 317 material primitives, 256,781 primitive position entries
+and 42 embedded images. Normals, UV seams and material boundaries split vertices.
+The editable file contains 241 objects and takes 22,289,935 bytes. Phase 4E
+used 23,045,884 GLB bytes and 107,928 triangles. Sizes describe this build.
 
-[Mesh JSON](../blender/e9_campus_mesh.json) schema version 1 uses 132 meshes,
-124,369 within-mesh unique vertices and 107,928 triangles in 6,922,477 bytes. It loads with
+[Mesh JSON](../blender/e9_campus_mesh.json) schema version 1 uses 133 meshes,
+136,951 within-mesh unique vertices and 124,262 triangles in 7,789,319 bytes. It loads with
 Python's standard json module. There is no runtime Blender dependency.
 
 - `coordinates` preserves local XYZ metres with origin metadata. Do not apply
   the glTF transformation to the JSON. `provenance` records sources and limitations.
-- `materials` maps 41 material names to approximate sRGB hex colors. `meshes` entries have
+- `materials` maps 49 material names to approximate sRGB hex colors. `meshes` entries have
   stable `id`, `category`, world-space `vertices` rounded to six decimals,
   zero-based local triangle triples in `faces`, and one `face_materials` key
   per triangle. Use the three vertex columns as x/y/z and face columns as
   i/j/k for Mesh3d. Resolve the material keys to face colors.
-- Categories are `building`, `facade`, `ground`, `landscape`, `path`,
+- Categories are `building`, `facade`, `roof_detail`, `ground`, `landscape`, `path`,
   `destination` and `junction`. Apply transparency together to meshes sharing
   a `building_id`. Browser consumers can combine noninteractive layers by
   category, offsetting triangle indices by the preceding vertex count.
@@ -369,6 +416,8 @@ branching vegetation, exports, geometry validation, Cycles rendering,
 integration with team modules, test design, test execution and
 documentation. Phase 4E assistance included comparing the five local references,
 choosing provisional site envelopes, implementing their geometry, reviewing
-rendered previews and checking the rebuilt assets. The route algorithms, campus records and graph renderer come
+rendered previews and checking the rebuilt assets. Codex also assisted with
+the illustrative Masjid design, material changes, pavement winding diagnosis,
+the proposed E63 alignment and export verification. The route algorithms, campus records and graph renderer come
 from the existing team repository. AI assistance does not establish field
 accuracy or accessibility.

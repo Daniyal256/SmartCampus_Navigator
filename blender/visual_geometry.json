@@ -792,7 +792,14 @@
       "evidence": "https://www.openstreetmap.org/way/1546879891",
       "confidence": "mapped outline; estimated height",
       "solar_illustration": false,
-      "limitations": "2023 model estimate. Door and facade unverified."
+      "limitations": "2023 model estimate. Door and facade unverified. Arches, pattern, palette, dome and minaret are illustrative. No verified exterior photograph.",
+      "roof_detail": {
+        "id": "B22 roof ornaments",
+        "dome_extra_m": 11.5,
+        "minaret_extra_m": 17,
+        "top_m": 36.5,
+        "illustrative": true
+      }
     },
     "N23": {
       "node_id": "N23",
