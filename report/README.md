@@ -8,8 +8,8 @@ In Overleaf choose **New Project → Upload Project**, upload the ZIP, set
 **Main document** to **main.tex** and **Compiler** to **pdfLaTeX**.
 Recompile from scratch with BibTeX, then inspect all 8–15 required pages,
 float placement, citations and log warnings. Download the PDF as
-`report/Smart_Campus_Navigator_Report.pdf`. Compilation and final layout
-review remain pending until a TeX environment is available.
+`report/Smart_Campus_Navigator_Report.pdf`. The approved
+[10-page report](Smart_Campus_Navigator_Report.pdf) was compiled in Overleaf.
 
 ## Member 1 report contribution (archive)
 

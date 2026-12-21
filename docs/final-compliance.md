@@ -15,7 +15,7 @@ Audit against the supplied requirements. No separate assignment brief was found 
 | Interactive textured model | blender/e9_campus.glb, frontend/viewer/public/, frontend/viewer_3d.py, tests/test_campus_exports.py | 25 destination representations, nine source footprints, 13 outline conflicts retained |
 | Browser and automated verification | frontend/viewer/browser-check.cjs, docs/screenshots/phase5/, tests/ | Phase 5 Chrome and user review passed. Final pytest passed 164 tests and 6,188 subtests |
 | Four contributors | 9295537 Daniyal, 568e522 shxabdullah, 3e062be ZainAli369, babaaf5 Abdul Moeed | [Roles and handoffs](../README.md#team-and-submission) match branch history. Planned shares do not measure effort |
-| IEEE paper | report/main.tex and report/package_overleaf.py | Source and archive prepared. PDF compilation, page count and visual review pending |
+| IEEE paper | [Compiled report](../report/Smart_Campus_Navigator_Report.pdf), report/main.tex and report/package_overleaf.py | Approved Overleaf PDF, 10 pages. Title page and student details verified |
 
 ## Final A* checks
 
