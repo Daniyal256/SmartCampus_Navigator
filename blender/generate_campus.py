@@ -19,6 +19,7 @@ from frontend.campus_data import E9, load_e9
 from visualization.route_geometry import load_traces
 from site_details import facade, landscape
 from views import arrange, make_labels
+import surfaces
 
 
 MODEL = ROOT / "blender" / "e9_campus.blend"
@@ -173,20 +174,21 @@ def preview_setup(scene):
     sun = add("Preview", "Daylight", bpy.data.lights.new("Daylight", "SUN"))
     sun.location = (-150, -60, 140)
     sun.rotation_euler = Vector((0.55, 0.35, -1)).to_track_quat("-Z", "Y").to_euler()
-    sun.data.energy = 3.3
-    sun.data.angle = 0.19
+    sun.data.energy = 3.9
+    sun.data.angle = 0.106
     scene.world = bpy.data.worlds.new("Sky")
     scene.world.color = (0.44, 0.52, 0.63)
     scene.view_settings.look = "AgX - Medium High Contrast"
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
-    scene.cycles.samples = 12
+    scene.cycles.samples = 18
+    scene.cycles.transparent_max_bounces = 48
     scene.cycles.max_bounces = 3
     scene.cycles.use_denoising = True
     scene.render.resolution_x, scene.render.resolution_y = 2240, 1400
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
-    scene.render.filepath = "//../docs/renders/overview.png"
+    scene.render.filepath = "//../docs/renders/level2/overview.png"
     bpy.context.view_layer.update()
     arrange(scene, "overview")
     for screen in bpy.data.screens:
@@ -226,7 +228,9 @@ def build(campus, flagged, traces, register):
     for name, color in {
         "Limestone": (.91,.86,.77), "Brick": (.48,.135,.07),
         "Sandstone": (.62,.39,.19), "Slate": (.045,.075,.10),
-        "Glass": (.085,.19,.265), "Sky glass": (.15,.29,.37),
+        "Glass": (.032,.10,.14), "Sky glass": (.071,.165,.215),
+        "Bronze": (.36,.20,.089), "Asphalt": (.17,.18,.19),
+        "Blossom": (.54,.22,.18), "Hedge": (.09,.21,.058),
         "Lawn": (.22,.395,.13), "Sage": (.31,.46,.19),
         "Leaf": (.15,.35,.10), "Olive": (.29,.42,.1),
         "Pine": (.047,.215,.115), "Bark": (.19,.095,.05),
@@ -258,6 +262,7 @@ def build(campus, flagged, traces, register):
     markers(campus, register)
     make_labels(campus, register, material, add, mesh_object)
     preview_setup(scene)
+    surfaces.apply(scene, campus.data["buildings"], traces)
     bpy.context.view_layer.update()
     return scene
 

@@ -1,5 +1,6 @@
 """Blender background checks. Run on the saved file to compare a fresh rebuild."""
 
+import hashlib
 import math
 from pathlib import Path
 import sys
@@ -111,11 +112,15 @@ def validate(scene, campus, flagged, traces, register):
 def snapshot(scene):
     """Compare semantic geometry, not binary save metadata."""
     records = {}
+    for image in bpy.data.images:
+        check(image.packed_file and min(image.size) > 0, "Missing packed image " + image.name)
+        records["image/" + image.name] = hashlib.sha256(image.packed_file.data).hexdigest()
     for obj in scene.objects:
         data = obj.data
         shape = ()
         if obj.type == "MESH":
             shape = (tuple(tuple(v.co) for v in data.vertices),
+                     tuple(tuple(item.uv) for item in data.uv_layers.active.data),
                      tuple((tuple(p.vertices), p.material_index) for p in data.polygons))
         elif obj.type == "CURVE":
             shape = tuple(tuple(p.co) for s in data.splines for p in s.points)
@@ -143,4 +148,5 @@ if __name__ == "__main__":
     rebuilt = snapshot(fresh)
     differences = sorted(k for k in saved.keys() | rebuilt.keys() if saved.get(k) != rebuilt.get(k))
     check(not differences, f"Rebuild differs: {differences}")
-    print(f"Reopened file matches independent in-memory rebuild ({len(saved)} objects).")
+    print(f"Reopened file matches rebuild: {len(fresh.objects)} objects, "
+          f"{len(bpy.data.images)} packed images, including UVs and image hashes.")

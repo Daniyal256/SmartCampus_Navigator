@@ -9,8 +9,8 @@ from mathutils import Quaternion, Vector
 VIEWS = {
     "overview": ((.69, -1, 1.08), (), 0),
     "plan": ((0, 0, 1), (), 0),
-    "ltc-iaa": ((.24, -1, .57), ("B02", "B10"), 135),
-    "central-west": ((.54, -1, .82), ("B15", "B16", "B17", "B21", "B22"), 158),
+    "ltc-iaa": ((.32, -1, .43), ("B02", "B10"), 120),
+    "central-west": ((.54, -1, .63), ("B15", "B16", "B17", "B21", "B22"), 158),
 }
 
 
@@ -110,7 +110,7 @@ def arrange(scene, view):
 
 if __name__ == "__main__":
     scene = bpy.context.scene
-    folder = Path(__file__).resolve().parents[1] / "docs" / "renders"
+    folder = Path(__file__).resolve().parents[1] / "docs" / "renders" / "level2"
     folder.mkdir(parents=True, exist_ok=True)
     for name in VIEWS:
         arrange(scene, name)

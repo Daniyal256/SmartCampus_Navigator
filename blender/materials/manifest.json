@@ -1,0 +1,134 @@
+{
+  "red_brick_03": {
+    "title": "Red Brick 03",
+    "author": [
+      "Rob Tuytel"
+    ],
+    "source": "https://polyhaven.com/a/red_brick_03",
+    "license": "CC0-1.0",
+    "dimensions_mm": [
+      1000,
+      1000
+    ],
+    "files": {
+      "Diffuse": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_brick_03/red_brick_03_diff_1k.jpg",
+      "nor_gl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_brick_03/red_brick_03_nor_gl_1k.jpg",
+      "Rough": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_brick_03/red_brick_03_rough_1k.jpg"
+    },
+    "terms": "https://polyhaven.com/license",
+    "attribution_required": false
+  },
+  "concrete_wall_004": {
+    "title": "Concrete Wall 004",
+    "author": [
+      "Dario Barresi",
+      "Charlotte Baglioni"
+    ],
+    "source": "https://polyhaven.com/a/concrete_wall_004",
+    "license": "CC0-1.0",
+    "dimensions_mm": [
+      2000,
+      2000
+    ],
+    "files": {
+      "Diffuse": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_wall_004/concrete_wall_004_diff_1k.jpg",
+      "nor_gl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_wall_004/concrete_wall_004_nor_gl_1k.jpg",
+      "Rough": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_wall_004/concrete_wall_004_rough_1k.jpg"
+    },
+    "terms": "https://polyhaven.com/license",
+    "attribution_required": false
+  },
+  "asphalt_02": {
+    "title": "Asphalt 02",
+    "author": [
+      "Rob Tuytel"
+    ],
+    "source": "https://polyhaven.com/a/asphalt_02",
+    "license": "CC0-1.0",
+    "dimensions_mm": [
+      3000.000238418579,
+      3000
+    ],
+    "files": {
+      "Diffuse": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_02/asphalt_02_diff_1k.jpg",
+      "nor_gl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_02/asphalt_02_nor_gl_1k.jpg",
+      "Rough": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_02/asphalt_02_rough_1k.jpg"
+    },
+    "terms": "https://polyhaven.com/license",
+    "attribution_required": false
+  },
+  "kloofendal_48d_partly_cloudy_puresky": {
+    "title": "Kloofendal 48d Partly Cloudy (Pure Sky)",
+    "author": [
+      "Greg Zaal",
+      "Jarod Guest"
+    ],
+    "source": "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky",
+    "license": "CC0-1.0",
+    "dimensions_mm": null,
+    "files": {
+      "hdri": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/kloofendal_48d_partly_cloudy_puresky_1k.hdr"
+    },
+    "terms": "https://polyhaven.com/license",
+    "attribution_required": false
+  },
+  "tree_small_02": {
+    "title": "Tree Small 02",
+    "author": [
+      "Rico Cilliers"
+    ],
+    "source": "https://polyhaven.com/a/tree_small_02",
+    "license": "CC0-1.0",
+    "dimensions_mm": [
+      2921.434998512268,
+      4292.873501777649,
+      4649.933725595474
+    ],
+    "files": {
+      "leaves_diff": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/tree_small_02/tree_small_02_leaves_diff_1k.png",
+      "leaves_alpha": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/tree_small_02/tree_small_02_leaves_alpha_1k.png",
+      "branch_diff": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_branch_diff_1k.jpg"
+    },
+    "terms": "https://polyhaven.com/license",
+    "attribution_required": false
+  },
+  "pavement_02": {
+    "title": "Pavement 02",
+    "author": [
+      "Dario Barresi",
+      "Charlotte Baglioni"
+    ],
+    "source": "https://polyhaven.com/a/pavement_02",
+    "license": "CC0-1.0",
+    "dimensions_mm": [
+      2119.999647140503,
+      2119.999885559082
+    ],
+    "files": {
+      "Diffuse": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/pavement_02/pavement_02_diff_1k.jpg",
+      "nor_gl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/pavement_02/pavement_02_nor_gl_1k.jpg",
+      "Rough": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/pavement_02/pavement_02_rough_1k.jpg"
+    },
+    "terms": "https://polyhaven.com/license",
+    "attribution_required": false
+  },
+  "aerial_grass_rock": {
+    "title": "Aerial Grass Rock",
+    "author": [
+      "Rob Tuytel"
+    ],
+    "source": "https://polyhaven.com/a/aerial_grass_rock",
+    "license": "CC0-1.0",
+    "dimensions_mm": [
+      15000,
+      15000
+    ],
+    "files": {
+      "Diffuse": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_grass_rock/aerial_grass_rock_diff_1k.jpg",
+      "nor_gl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_grass_rock/aerial_grass_rock_nor_gl_1k.jpg",
+      "Rough": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_grass_rock/aerial_grass_rock_rough_1k.jpg"
+    },
+    "terms": "https://polyhaven.com/license",
+    "attribution_required": false
+  }
+}

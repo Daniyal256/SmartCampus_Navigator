@@ -132,3 +132,50 @@ class CampusExports(TestCase):
                 positions.update((round(x,6), round(-z,6), round(y,6)) for x,y,z in vertices)
             self.assertEqual(count, len(source["faces"]))
             self.assertEqual(positions, set(map(tuple, source["vertices"])), node["name"])
+
+    def test_rebuild_sources_are_local(self):
+        folder = MODELS / "materials"
+        manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+        for asset in manifest.values():
+            self.assertTrue(asset["author"])
+            self.assertEqual(asset["license"], "CC0-1.0")
+            for url in asset["files"].values():
+                self.assertTrue(url.startswith("https://dl.polyhaven.org/"))
+                self.assertGreater((folder / url.split("/")[-1]).stat().st_size, 0)
+
+    def test_embedded_pbr_and_uvs(self):
+        raw = (MODELS / "e9_campus.glb").read_bytes()
+        size = struct.unpack_from("<I", raw, 12)[0]
+        doc = json.loads(raw[20:20+size])
+        binary = memoryview(raw)[28+size:]
+        for image in doc["images"]:
+            self.assertNotIn("uri", image)
+            view = doc["bufferViews"][image["bufferView"]]
+            start = view.get("byteOffset", 0)
+            end = start + view["byteLength"]
+            self.assertLessEqual(end, len(binary))
+            header = {"image/png": b"\x89PNG\r\n\x1a\n", "image/jpeg": b"\xff\xd8"}
+            self.assertTrue(bytes(binary[start:start+8]).startswith(header[image["mimeType"]]))
+        for texture in doc["textures"]:
+            self.assertIn(texture["source"], range(len(doc["images"])))
+        materials = {m["name"]: m for m in doc["materials"]}
+        for key in ("Brick", "Campus", "Lawn", "Roof B02", "Light stone", "Candidate walkway"):
+            material = materials[key]
+            pbr = material["pbrMetallicRoughness"]
+            for channel in (pbr["baseColorTexture"], pbr["metallicRoughnessTexture"],
+                            material["normalTexture"]):
+                self.assertIn(channel["index"], range(len(doc["textures"])))
+        for key in ("Olive", "Leaf", "Hedge", "Pine", "Blossom"):
+            self.assertEqual(materials[key]["alphaMode"], "MASK")
+            self.assertTrue(materials[key]["doubleSided"])
+        for mesh in doc["meshes"]:
+            for prim in mesh["primitives"]:
+                attrs = prim["attributes"]
+                uv = doc["accessors"][attrs["TEXCOORD_0"]]
+                self.assertEqual(uv["count"], doc["accessors"][attrs["POSITION"]]["count"])
+                self.assertEqual((uv["componentType"], uv["type"]), (5126, "VEC2"))
+                view = doc["bufferViews"][uv["bufferView"]]
+                start = view.get("byteOffset", 0) + uv.get("byteOffset", 0)
+                for i in range(uv["count"]):
+                    point = struct.unpack_from("<ff", binary, start+i*view.get("byteStride", 8))
+                    self.assertTrue(all(map(math.isfinite, point)))

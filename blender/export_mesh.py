@@ -1,6 +1,7 @@
 """Export the saved campus without modifying the editable file. Run in background."""
 import json
 import math
+import struct
 from pathlib import Path
 import sys
 
@@ -9,6 +10,7 @@ from mathutils import Matrix
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from generate_campus import MODEL, inputs
+import surfaces
 from core.coordinates import node_position
 from validate_campus import validate
 
@@ -51,6 +53,21 @@ def geometry(obj, category, palette):
                 face_materials=colors, **dict(obj.items()))
 
 
+def cutout_leaves(path):
+    """Set glTF binary leaf alpha to depth-tested MASK, avoiding Three.js blend sorting."""
+    raw = path.read_bytes()
+    length = struct.unpack_from("<I",raw,12)[0]
+    doc = json.loads(raw[20:20+length])
+    binary = raw[20+length:]
+    for mat in doc["materials"]:
+        if mat["name"] in surfaces.FOLIAGE:
+            mat.update(alphaMode="MASK",alphaCutoff=.48,doubleSided=True)
+    chunk = json.dumps(doc,separators=(",",":")).encode()
+    chunk += b" "*(-len(chunk)%4)
+    path.write_bytes(struct.pack("<4sIII4s",b"glTF",2,20+len(chunk)+len(binary),
+                                 len(chunk),b"JSON")+chunk+binary)
+
+
 def export():
     if not bpy.app.background or not bpy.data.filepath:
         raise RuntimeError("Open the generated model in Blender background mode")
@@ -70,10 +87,15 @@ def export():
     bpy.ops.object.select_all(action="DESELECT")
     # Bake the evaluated curves and object transforms in this disposable process.
     graph = bpy.context.evaluated_depsgraph_get()
+    paving = bpy.data.materials["Candidate walkway"].node_tree
+    for node in list(paving.nodes):
+        if node.type=="VECT_MATH":
+            paving.nodes.remove(node)
     for group, category in LAYERS.items():
         for obj in sorted(list(bpy.data.collections[group].objects), key=lambda o: o.name):
             if obj.type == "CURVE":
                 converted = bpy.data.meshes.new_from_object(obj.evaluated_get(graph))
+                surfaces.project(converted)
                 name, props = obj.name, dict(obj.items())
                 bpy.data.objects.remove(obj, do_unlink=True)
                 obj = bpy.data.objects.new(name, converted)
@@ -99,10 +121,12 @@ def export():
     MODEL.with_name("e9_campus_mesh.json").write_text(
         json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":")), encoding="utf-8")
     result = bpy.ops.export_scene.gltf(filepath=str(MODEL.with_suffix(".glb")), export_format="GLB",
+                                       export_image_format="AUTO", export_materials="EXPORT",
                                        use_selection=True, export_yup=True, export_extras=True,
                                        export_animations=False, export_cameras=False, export_lights=False)
     if "FINISHED" not in result:
         raise RuntimeError("GLB export failed")
+    cutout_leaves(MODEL.with_suffix(".glb"))
     print("Exported", len(meshes), "meshes,", sum(len(m["vertices"]) for m in meshes),
           "vertices,", sum(len(m["faces"]) for m in meshes), "triangles")
 
