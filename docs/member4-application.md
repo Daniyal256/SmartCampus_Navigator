@@ -49,9 +49,13 @@ for a stationary journey or an empty tuple when unreachable. Filters are
 applied by the agent before assembly. Use result.distance_m for costs.
 No model alignment is declared. The existing 2D graph remains schematic.
 
-## Level 2 campus model (Phases 4C and 4D)
+## E-9 campus model (Phase 4E)
 
-[Open the editable model](../blender/e9_campus.blend) or inspect the
+[Open the editable model](../blender/e9_campus.blend) or inspect the Cycles renders
+[overview](renders/phase4e/overview.png), [north-up plan with all 25 destinations](renders/phase4e/plan.png),
+[LTC and IAA](renders/phase4e/ltc-iaa.png), [central and western campus](renders/phase4e/central-west.png)
+and [facilities](renders/phase4e/facilities.png).
+The previous Level 2 fallback is commit `2803140d473693834eed6ca3e3516b146ac713b7` with its
 [overview](renders/level2/overview.png), [north-up plan](renders/level2/plan.png),
 [LTC and IAA](renders/level2/ltc-iaa.png) and [central and western campus](renders/level2/central-west.png).
 The [Phase 4B overview](renders/overview.png) remains available.
@@ -75,14 +79,14 @@ checks it against the dataset, then compares it with a fresh build in memory.
 & $blender --background --factory-startup --python-exit-code 1 blender/e9_campus.blend --python blender/validate_campus.py
 & $blender --background --factory-startup --python-exit-code 1 blender/e9_campus.blend --python blender/export_mesh.py
 & $blender --background --factory-startup --python-exit-code 1 blender/e9_campus.blend --python blender/views.py
-.\.venv\Scripts\python.exe -m pytest tests/test_campus_exports.py -q
+.\.venv\Scripts\python.exe -m pytest tests/test_campus_exports.py tests/test_phase4e.py -q
 ```
 
 Run each command separately and check for a successful exit before proceeding.
 The export script bakes geometry in its own background process without saving
-changes to the BLEND. The optional views command renders four 2240 × 1400
+changes to the BLEND. The optional views command renders five 2240 × 1400
 Cycles images. Repeatability checks compare objects, coordinates, topology,
-materials, UVs and hashes of 35 packed images. Blender binary headers can vary.
+materials, UVs and hashes of 41 packed images. Blender binary headers can vary.
 Use Material Preview or Rendered shading for textures and foliage transparency.
 Solid shading shows the underlying card geometry. Packed maps are embedded in
 the editable file. The source maps under `blender/materials/` are needed for
@@ -98,10 +102,11 @@ for Blender's single-precision storage. No independent field anchors exist.
 
 - **Buildings and Labels.** B02, B07, B09, B10, B15, B16, B17, B21 and B22
   use metadata polygons checked against building_dimensions.csv. Triangulated
-  roofs and bases retain concave corners. Twelve other sites use their existing
-  node markers only. Select an object to read its custom properties. Labels
+  roofs and bases retain concave corners. The separate Facilities collection
+  contains 16 independently removable additions. Select an object to read its custom properties. Labels
   and Label_Plates are camera-oriented annotations. Hide both while orbiting.
-  The plan shows 25 names. Angled views prioritize buildings and the gate.
+  The saved camera opens on the plan. Short stems link offset captions to
+  their projected anchors. Angled views select labels for the subject.
 - **Walking_Paths.** E01–E62 are editable poly curves with 222 ordered points
   at Z = 0. A shared profile in Reference_Geometry draws a nominal 2 m wide,
   0.04 m thick surface for visibility. Neither dimension is surveyed.
@@ -110,19 +115,104 @@ for Blender's single-precision storage. No independent field anchors exist.
   E36, E38, E39, E40, E43, E44, E46, E61 and E62. Hide Buildings and
   Architectural_Details to inspect obscured segments. No path has been rerouted.
   All accessibility checks remain pending.
-- **Destination_Markers and Junction_Markers.** 25 destination markers
-  (gold entrance, blue parking, orange sport, navy other sites) and 24 junction diamonds
-  have origins at the navigation nodes. Marker sizes have no physical meaning.
+- **Destination_Markers and Junction_Markers.** 25 destination discs and 24
+  junction diamonds retain navigation origins. The 16 pins with replacement
+  facilities are hidden. `marker_only` on a Blender marker describes missing
+  source footprint geometry in the register. Check Facilities for visual extras.
 - **Ground and Preview.** The flat backdrop is illustrative and does not
   indicate campus boundaries or terrain. The camera is orthographic.
   The pale paving follows the original centerlines. The green base extends
   beyond the network hull for context and implies no surveyed site boundary.
 
+### Reference alignment and destination inventory
+
+Treat this as an unverified E-9 simulation. The CSV routing positions, traced
+connections, costs and existing nine footprints take priority. The reference
+images show the same campus from different directions. Follow the sequence
+from N01 to the irregular LTC complex and rounded IAA, then toward Admin,
+A and B Blocks, C Block and the Masjid. This identifies relationships across
+views without assigning metres to image pixels. No screenshot was rectified,
+traced into a footprint, packed into the model or copied into the renders.
+
+| Local file in `references/` | Role |
+|---|---|
+| AU Campus Connections Map.png | Check connections and landmark order against the routing bundle |
+| AU Walking Network.xlsx | Compare original location pins with approach nodes and trace segments |
+| AU Numbered Sketch.png | Identify destinations by number and infer shared uses and relative placement |
+| Satellite Reference.jpeg | Local Google Maps visual review of vegetation groups, open areas and roof patterns only. Keep outside distribution |
+| AU Map.jpeg | Hand-drawn context for the entrance, connected LTC outline and other open spaces |
+
+The workbook's supplied geographic pins can differ from route endpoints.
+Converting them with the project's local origin helps identify a plausible
+neighbourhood. For example the N08 supplied pin is near (−192, 45) and its
+approach node is near (−180, 30). The illustrative shop centre is (−191, 43).
+None of these distinctions requires changing the graph.
+
+[Visual geometry manifest](../blender/visual_geometry.json) is generated with
+the BLEND by [facility_plan.py](../blender/facility_plan.py). It records
+source evidence, confidence, limitations, orientation, visual anchors and
+navigation coordinates per destination. B codes below refer to existing
+polygons. Their register spans are approximate and heights are 2023 estimates.
+F codes identify visual features only. All new envelopes, rotations and
+heights are low-confidence design choices sized to fit available space. A
+dash means the facility has no separate building height or envelope.
+
+| ID | Destination | Representation | Plan span in m | Height in m |
+|---|---|---|---:|---:|
+| N01 | Main Entrance | F01 signed public gateway | 14 × 2.4 | 5.8 |
+| N02 | LTC Building | B02 connected building | 67.9 × 54.1 | 12 |
+| N03 | Central Library | F03 plaque and south B02 label | — | — |
+| N04 | Main Cafe | F04 plaque and north B02 label | — | — |
+| N05 | AU Auditorium | F05 plaque and west B02 label | — | — |
+| N06 | AU Bike Parking | F06 striped bays and motorcycles | 29 × 11 | — |
+| N07 | FMC | B07 building | 47.4 × 43.5 | 20 |
+| N08 | AU Photoshop | F08 shop | 7 × 5 | 4.9 |
+| N09 | NCSA | B09 building | 36.1 × 32.8 | 8 |
+| N10 | IAA | B10 building | 43.8 × 40.4 | 23.5 |
+| N11 | AU Arena | F11 terracotta activity pad | 9 × 6 | — |
+| N12 | Mini Block | F12 brick block | 11 × 9 | 8.4 |
+| N13 | Hall I | F13 provisional pavilion | 8 × 5.5 | 5.2 |
+| N14 | Common Room | F14 provisional pavilion | 8 × 5.5 | 5.2 |
+| N15 | B Block | B15 building | 47.2 × 30.9 | 11 |
+| N16 | A Block | B16 building | 47.2 × 33.9 | 12 |
+| N17 | Admin Block | B17 building | 39.8 × 17.4 | 7.5 |
+| N18 | Cafe | F18 glazed cafe shell | 18 × 12 | 6 |
+| N19 | Futsal Ground | F19 striped pitch, linework and goals | 30 × 16 | — |
+| N20 | Sports Complex 1 | F20 green recreation surface | 25 × 16 | — |
+| N21 | C Block | B21 building | 35.2 × 26.1 | 21.5 |
+| N22 | Masjid | B22 building | 36.1 × 28.7 | 19.5 |
+| N23 | Sports Complex 2 | F23 grass recreation surface | 28 × 16 | — |
+| N24 | Tuck Shop | F24 kiosk | 9 × 5 | 4.9 |
+| N25 | Parking | F25 marked asphalt and cars | 25 × 16 | — |
+
+The LTC association follows the connected sketch and register review note.
+The three signs distinguish uses without assigning indoor routes, doors or
+floors. Six separate small shells bring the visual building count from 9 to
+15. Confirm their independence on site, particularly whether Hall I and
+Common Room share premises and whether the Cafe is enclosed. The type of
+arena, other sports, vehicle counts, parking capacities, field dimensions
+and exact lot limits remain unknown. Only N19 has sport-specific markings.
+
+`check_layout` tests every segment against rotated envelopes including a
+1.02 m path half-width allowance and another 1.4 m for shell trim. It also
+checks original outlines and preceding estimates. N01's two piers are
+checked individually because its lintel spans E01 above the walking plane.
+The original 13 outline warnings remain. Some visual sites are set back
+from navigation pins. Gaps do not establish new walkable links.
+
+[facilities.py](../blender/facilities.py) generates the signs, entrance,
+goals and simplified vehicles from primitives. These add no third-party
+vehicle files or licensing dependencies. Blue solar-like arrays on B02,
+B15 and B16 share a procedural pattern baked into roof maps. The image
+suggests dark ordered patches. Their identity, counts and technical layout
+are unconfirmed. This treatment adds no roof height or extra triangles.
+
 ### Architectural and landscape assumptions
 
 `site_details.py` walks each oriented polygon edge and uses its tangent,
 outward normal and length to space window panels, reveals, trim, piers and
-chamfered roof edges. All detail meshes are separate from the base solids.
+chamfered roof edges. The nine supported solids have separate detail meshes.
+Each of the six provisional shells batches its own walls, roof and details.
 One usable edge near each provisional pin receives an illustrative entry accent.
 Neither the door position nor the number of window bands establishes a real
 entrance or floor count. Materials use warm plaster, pale stone, muted brick,
@@ -141,8 +231,9 @@ sandstone, blue-grey glazing, slate trim and grey roofs.
 | Masjid | Tall screened openings and bronze cornice strips, existing roof envelope only |
 
 The sketches suggest open areas and sports and parking locations, but do
-not establish planting plans. A seeded layout places 86 trees and
-12 rounded garden patches in clear spaces. Clearance discs are checked
+not establish planting plans. A seeded layout clusters 98 trees of varying
+height and crown diameter around open verges and reserves small planted
+courtyards away from recreation and parking. Clearance discs are checked
 against polygon interiors, edges and trace segments before placement.
 The tree and lawn meshes are batched separately. Landscaping, surface widths,
 colors, marker dimensions and architectural elements are illustrative.
@@ -180,7 +271,7 @@ applies to their asset files only. The campus data credits below remain separate
 | Kloofendal 48d Partly Cloudy (Pure Sky) | Greg Zaal, Jarod Guest | Blender environment lighting |
 
 `surfaces.py` uses planar or face-tangent metric UVs. Paving repeats at about
-2.15 m, brick at 1.35 m, stone at 2.5–3.3 m. A 2048 × 1280 ground bake uses
+2.15 m, brick at 1.35 m, stone at 2.5–3.3 m. A 2048 × 1344 ground bake uses
 distance to source segments and wall edges. Roof seams, weathering, flashing
 and perimeter shading are baked per polygon, preserving the height envelope.
 The 1K source maps are packed directly or resampled to 512 px for repeated
@@ -193,17 +284,19 @@ settings. Supply separate environment lighting in Three.js.
 
 [GLB](../blender/e9_campus.glb) is glTF 2.0 with metre units. Blender maps
 local (x, y, z) to glTF (x, z, −y), with Y up. To recover the local frame,
-use (X, −Z, Y) on glTF points. The 20,496,484-byte GLB has 132 mesh nodes,
-99,107 triangles, 248 material primitives, 197,626 primitive position entries
-and 34 embedded images. Normals, UV seams and material boundaries split vertices.
+use (X, −Z, Y) on glTF points. The 23,045,884-byte GLB has 132 mesh nodes,
+107,928 triangles, 304 material primitives, 216,855 primitive position entries
+and 40 embedded images. Normals, UV seams and material boundaries split vertices.
+The editable file contains 240 objects and takes 19,121,035 bytes. Level 2
+used 20,496,484 GLB bytes and 99,107 triangles. Sizes describe this build.
 
 [Mesh JSON](../blender/e9_campus_mesh.json) schema version 1 uses 132 meshes,
-113,744 within-mesh unique vertices and 99,107 triangles. It loads with
+124,369 within-mesh unique vertices and 107,928 triangles in 6,922,477 bytes. It loads with
 Python's standard json module. There is no runtime Blender dependency.
 
 - `coordinates` preserves local XYZ metres with origin metadata. Do not apply
   the glTF transformation to the JSON. `provenance` records sources and limitations.
-- `materials` maps 35 material names to approximate sRGB hex colors. `meshes` entries have
+- `materials` maps 41 material names to approximate sRGB hex colors. `meshes` entries have
   stable `id`, `category`, world-space `vertices` rounded to six decimals,
   zero-based local triangle triples in `faces`, and one `face_materials` key
   per triangle. Use the three vertex columns as x/y/z and face columns as
@@ -220,6 +313,17 @@ Python's standard json module. There is no runtime Blender dependency.
   Dynamic highlighting and browser performance testing remain future work.
 
 ### Three.js handoff
+
+Keep the `destination` category visible. The exporter substitutes each hidden
+pin's facility geometry into the corresponding N node in its disposable scene.
+Filter by `visibility_group` to replace only `pin` and `junction` with dynamic
+markers. Retain `facility` and `signage`. Read `representation`, `display_name`,
+`facility_id` and optional `building_id` on destination nodes. The inherited
+`site` property references a source register row, which can lack an outline.
+Use `navigation_xyz` for routing pins and `visual_anchor_xyz` for labels.
+Both are local east, north, up triples even in glTF extras. Vertices already
+include placement. Moving a facility mesh to the navigation pin would shift
+it twice. The GLB asset extras describe units, axes and credits.
 
 Load the GLB with GLTFLoader, keeping its native Y-up orientation. Map a route
 point (east, north, elevation) to (east, elevation, −north) once. N01 stays at
@@ -263,6 +367,8 @@ reference review, Blender generation, procedural architecture and landscaping,
 material and label design, CC0 asset selection, procedural texture baking,
 branching vegetation, exports, geometry validation, Cycles rendering,
 integration with team modules, test design, test execution and
-documentation. The route algorithms, campus records and graph renderer come
+documentation. Phase 4E assistance included comparing the five local references,
+choosing provisional site envelopes, implementing their geometry, reviewing
+rendered previews and checking the rebuilt assets. The route algorithms, campus records and graph renderer come
 from the existing team repository. AI assistance does not establish field
 accuracy or accessibility.

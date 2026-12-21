@@ -5,6 +5,7 @@ from random import Random
 import bpy
 from mathutils import Vector
 from mathutils.geometry import convex_hull_2d, intersect_point_tri_2d, tessellate_polygon
+from facility_plan import SITES, SHELLS, rect
 
 
 # Accent, nominal bay spacing, glazing fraction, vertical pier interval.
@@ -14,6 +15,9 @@ STYLES = {
     "B15": ("Brick", 3.8, .67, 2), "B16": ("Sandstone", 4.6, .78, 3),
     "B17": ("Sandstone", 3.9, .82, 4), "B21": ("Brick", 3.4, .61, 2),
     "B22": ("Sandstone", 3.2, .40, 1),
+    "F08": ("Brick", 2.8, .85, 3), "F12": ("Brick", 3.2, .7, 2),
+    "F13": ("Sandstone", 3.5, .71, 2), "F14": ("Bronze", 2.9, .78, 3),
+    "F18": ("Sandstone", 2.85, .86, 3), "F24": ("Brick", 2.75, .86, 3),
 }
 
 
@@ -79,6 +83,13 @@ def facade(building, pin):
     entry = min((i for i, (a, b) in enumerate(sides) if (b-a).length >= 6),
                 key=lambda i: ((sides[i][0]+sides[i][1])/2 - Vector(pin)).length)
     batch = Batch()
+    if key.startswith("F"):
+        # Keep each provisional shell and its trim in one removable mesh.
+        batch.face("Plaster", [(*p,0) for p in reversed(ring)])
+        batch.face("Roof", [(*p,h) for p in ring])
+        for a,b in sides:
+            batch.face("Brick" if key in ("F08","F12","F24") else "Plaster",
+                       [(*a,0),(*b,0),(*b,h),(*a,h)])
     for i, (a, b) in enumerate(sides):
         length = (b-a).length
         u = (b-a).normalized()
@@ -181,6 +192,8 @@ def facade(building, pin):
                 panel(accent,x-.65,x+.65,.51,h-.25,.74,True)
                 for d in (-.38,0,.38):
                     panel("Limestone",x+d-.04,x+d+.04,.65,h-.42,.82,True)
+    if key.startswith("F"):
+        return batch.finish("Facilities", key)
     obj = batch.finish("Architectural_Details", "Facade " + key)
     obj["building_id"] = key
 
@@ -256,6 +269,8 @@ def box(batch, x,y,z, w,d,h, mat):
 def landscape(buildings, traces):
     # Clearance discs enclose the complete crown or lawn, not just its centre.
     rings = [[Vector(p) for p in b["footprint_m"]] for b in buildings]
+    rings.extend([Vector(p) for p in rect(site,1.4 if site[6] in SHELLS else 0)]
+                 for site in SITES.values())
     edges = [(a, b) for ring in rings for a, b in zip(ring, ring[1:]+ring[:1])]
     triangles = [tuple(ring[i] for i in tri) for ring in rings
                  for tri in tessellate_polygon([ring])]
@@ -275,11 +290,9 @@ def landscape(buildings, traces):
     foliage = Random(2026)
     lawns, trees = Batch(), Batch()
     planted = []
-    # Rounded garden patches in open spaces on the numbered sketch.
-    sites = [(-155,-5), (-161,-35), (-196,-14), (-166,-66), (-145,-56),
-             (-205,-88), (-184,-88), (-243,-97), (-257,-88), (-77,-12),
-             (-112,49), (-118,26), (-233,-33), (-150,9), (-175,-31),
-             (-200,-37), (-83,-38), (-259,-103), (-278,-22)]
+    # Small planted courtyards only. Leave larger open spaces unpartitioned.
+    sites = [(-155,-5), (-161,-35), (-196,-14), (-205,-88),
+             (-112,49), (-118,26), (-150,9), (-175,-31), (-200,-37)]
     for i, site in enumerate(sites):
         p = Vector(site)
         r = min(13, clearance(p)-.25)
@@ -314,17 +327,6 @@ def landscape(buildings, traces):
             tube(lawns,pole,(*pole[:2],3.6),.087,.055,"Slate")
             tube(lawns,(*pole[:2],3.6),(*pole[:2],4.05),.22,.27,"Limestone",8)
             tube(lawns,(*pole[:2],4.05),(*pole[:2],4.14),.31,.25,"Slate",8)
-    # Context near parking pins, not surveyed lot outlines.
-    for x,y in [(-284,-128),(-85,69)]:
-        if clearance(Vector((x,y))) > 6.7:
-            box(lawns,x,y,0,11,7,.035,"Asphalt")
-            for j in range(5):
-                box(lawns,x-5+j*2.5,y,.035,.11,5.3,.012,"Limestone")
-            planted.append((Vector((x,y)),6.6))
-    # Short freestanding entrance name wall next to N01.
-    box(lawns,-4,6,0,11,.62,2.5,"Brick")
-    box(lawns,-4,6,2.5,11.15,.78,.16,"Limestone")
-    lettering(lawns,lambda s,z,d: (s,5.66-d,z),"Air University",-4,10,1.45,.02)
     lawns.finish("Landscape", "Garden patches")
 
     # Cluster trees near clear path verges. Keep the entrance and parking open.
@@ -336,23 +338,28 @@ def landscape(buildings, traces):
         for side in (-1, 1):
             candidates.append((a+b)/2 + side*n*rng.uniform(6.3, 10.5))
     rng.shuffle(candidates)
+    # Irregular pockets of mature canopy with gaps for views across the site.
+    groves = [(-152,26),(-178,-28),(-110,-38),(-221,-81),(-298,-34),(-77,-18),
+              (-319,-80),(-270,-111),(-304,-114),(-216,-111),(-134,62),(-251,30)]
+    candidates[:0] = [Vector((rng.gauss(x,9),rng.gauss(y,8)))
+                      for _ in range(24) for x,y in groves]
     perimeter = Random(67)
     candidates.extend(Vector((perimeter.uniform(-333,-24),perimeter.uniform(-121,74))) for _ in range(840))
     for p in candidates:
         if p.x > -20 or p.y < -118 or any((b-a).cross(p-a) < -6*(b-a).length for a,b in border):
             continue
-        if any((p-q).length < 8 for q in centres):
+        if any((p-q).length < 6.8 for q in centres):
             continue
-        r = min(rng.uniform(2.65, 4.15),clearance(p)/1.46)
+        r = min(rng.uniform(2.65, 5.1),clearance(p)/1.46)
         if r < 1.94:
             continue
         if any((p-q).length < size+r for q,size in planted):
             continue
         centres.append(p)
         style = rng.choice(["Leaf","Leaf","Olive","Pine","Blossom","Leaf"])
-        height = rng.uniform(7.5,12) if style != "Blossom" else rng.uniform(4,6)
+        height = rng.uniform(6.5,10)+.95*r if style != "Blossom" else rng.uniform(4,6)
         plant(trees,p,r,height,foliage,style)
-        if len(centres) == 86:
+        if len(centres) == 98:
             break
     trees.finish("Landscape", "Tree group")
     print(f"Landscape: {len(centres)} trees")

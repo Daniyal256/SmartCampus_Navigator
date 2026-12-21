@@ -8,6 +8,7 @@ import zlib
 import bpy
 import numpy as np
 from mathutils import Vector
+from facility_plan import SOLAR
 
 
 ROOT = Path(__file__).resolve().parent / "materials"
@@ -125,7 +126,24 @@ def roof_map(ring, name):
     grey[distance<.81] -= 22
     grey[distance<.45] = 222
     grey[distance<.14] = 109
-    return packed(name+".png",np.stack([grey*.95,grey,grey*1.025],axis=2)), (x0,y0,size)
+    rgb = np.stack([grey*.95,grey,grey*1.025],axis=2)
+    if name in SOLAR:
+        # Bake repeated blue-glass modules into the roof, retaining the source height.
+        t = np.radians(SOLAR[name])
+        c,s = np.cos(t),np.sin(t)
+        a,b = (xx-x.mean())*c+(yy-y.mean())*s, (yy-y.mean())*c-(xx-x.mean())*s
+        u,v = a%2, b%3
+        cx,cy = xx-(u-1)*c+(v-1.5)*s, yy-(u-1)*s-(v-1.5)*c
+        safe = (cx > -76 if name=="B02" else abs(a-u+1)<18) & (abs(b-v+1.5)<16)
+        for (x1,y1),(x2,y2) in zip(ring, ring[1:]+ring[:1]):
+            dx,dy = x2-x1,y2-y1
+            f = np.clip(((cx-x1)*dx+(cy-y1)*dy)/(dx*dx+dy*dy),0,1)
+            safe &= np.hypot(cx-x1-f*dx,cy-y1-f*dy)>3
+        panel = safe & (v<2.42) & (a%14<12)
+        rgb[panel] = [119,147,166]
+        rgb[panel & (v>.14) & (v<2.3) & (u>.14)] = [38,65,91]
+        rgb[panel & (abs(v-1.2)<.065)] = [74,96,118]
+    return packed(name+".png",rgb), (x0,y0,size)
 
 
 def leaves():
@@ -156,10 +174,11 @@ def leaves():
 
 def ground_map(buildings, traces):
     """Bake contextual paving, planted ground and path edging as a single site UV tile."""
-    w,h = 2048,1280
-    step = .18
+    w,h = 2048,1344
+    step = .20
+    x0,y0 = -360,-164
     v,u = np.mgrid[:h,:w].astype(np.float32)
-    x,y = (u+.5)*step-354, (v+.5)*step-161
+    x,y = (u+.5)*step+x0, (v+.5)*step+y0
 
     def distances(lines):
         distance = np.full_like(x, 100)
@@ -168,8 +187,8 @@ def ground_map(buildings, traces):
                 a,b = p[:2]
                 c,d = q[:2]
                 dx,dy = c-a,d-b
-                bounds = np.s_[max(0,int((min(b,d)+151)/step)):int((max(b,d)+171)/step),
-                               max(0,int((min(a,c)+344)/step)):int((max(a,c)+364)/step)]
+                bounds = np.s_[max(0,int((min(b,d)-y0-10)/step)):int((max(b,d)-y0+10)/step),
+                               max(0,int((min(a,c)-x0-10)/step)):int((max(a,c)-x0+10)/step)]
                 px,py = x[bounds]-a,y[bounds]-b
                 t = np.clip((px*dx+py*dy)/(dx*dx+dy*dy),0,1)
                 distance[bounds] = np.minimum(distance[bounds],np.hypot(px-t*dx,py-t*dy))
@@ -191,7 +210,7 @@ def ground_map(buildings, traces):
     rgb[paths<1.18] = [94,88,75]
     rgb -= 48*np.exp(-walls[:,:,None]*1.1)
     mat = bpy.data.materials["Campus"]
-    mat["ground_uv"] = (-354,-161,w*step,h*step)
+    mat["ground_uv"] = (x0,y0,w*step,h*step)
     texture_node = packed("E9-ground.png",rgb)
     texture_for_base = mat.node_tree.nodes.new("ShaderNodeTexImage")
     texture_for_base.image = texture_node

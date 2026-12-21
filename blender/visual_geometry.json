@@ -1,0 +1,938 @@
+{
+  "schema_version": 1,
+  "campus_id": "e9",
+  "units": "metres",
+  "origin": "N01",
+  "status": "Unverified visual simulation. Use navigation_xyz only for routing.",
+  "axes": [
+    "east",
+    "north",
+    "up"
+  ],
+  "destinations": {
+    "N01": {
+      "node_id": "N01",
+      "name": "Main Entrance",
+      "dataset_name": "Main Entrance",
+      "navigation_xyz": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "building_id": null,
+      "facility_id": "F01",
+      "kind": "entrance",
+      "dimensions_m": [
+        14,
+        2.4
+      ],
+      "height_m": 5.8,
+      "rotation_degrees": 90,
+      "anchor_xyz": [
+        -2,
+        0,
+        5.8
+      ],
+      "envelope_xy_m": [
+        [
+          -0.8000000000000005,
+          -7.0
+        ],
+        [
+          -0.7999999999999996,
+          7.0
+        ],
+        [
+          -3.1999999999999993,
+          7.0
+        ],
+        [
+          -3.2,
+          -7.0
+        ]
+      ],
+      "source": "Illustrative layout near E-9 pins using numbered sketch and workbook context",
+      "evidence": "Public entrance at the eastern end of E01.",
+      "confidence": "low for physical geometry",
+      "limitations": "Design dimensions only. Location, boundaries, height and use await field review."
+    },
+    "N02": {
+      "node_id": "N02",
+      "name": "LTC Building",
+      "dataset_name": "LTC Building",
+      "navigation_xyz": [
+        -34.407922,
+        -1.556731,
+        0.0
+      ],
+      "building_id": "B02",
+      "facility_id": "F02",
+      "kind": "building",
+      "source": "metadata.json and building_dimensions.csv",
+      "dimensions_m": [
+        67.9,
+        54.1
+      ],
+      "height_m": 12.0,
+      "anchor_xyz": [
+        -45,
+        23,
+        12.0
+      ],
+      "evidence": "https://www.openstreetmap.org/way/545564919",
+      "confidence": "mapped outline; estimated height",
+      "solar_illustration": true,
+      "limitations": "2023 model estimate. Door and facade unverified."
+    },
+    "N03": {
+      "node_id": "N03",
+      "name": "Central Library",
+      "dataset_name": "Central Library",
+      "navigation_xyz": [
+        -62.803707,
+        -9.340387,
+        0.0
+      ],
+      "building_id": "B02",
+      "facility_id": "F03",
+      "kind": "shared_poi",
+      "dimensions_m": null,
+      "height_m": null,
+      "anchor_xyz": [
+        -60,
+        5,
+        12
+      ],
+      "source": "Numbered sketch and B02 outline",
+      "evidence": "Connected LTC outline; building register requests shared-use review.",
+      "confidence": "provisional association",
+      "limitations": "Signage only. No indoor extent, floor, exact door or indoor route inferred."
+    },
+    "N04": {
+      "node_id": "N04",
+      "name": "Main Cafe",
+      "dataset_name": "Main Cafe",
+      "navigation_xyz": [
+        -74.226767,
+        59.189141,
+        0.0
+      ],
+      "building_id": "B02",
+      "facility_id": "F04",
+      "kind": "shared_poi",
+      "dimensions_m": null,
+      "height_m": null,
+      "anchor_xyz": [
+        -67,
+        47,
+        12
+      ],
+      "source": "Numbered sketch and B02 outline",
+      "evidence": "Connected LTC outline; building register requests shared-use review.",
+      "confidence": "provisional association",
+      "limitations": "Signage only. No indoor extent, floor, exact door or indoor route inferred."
+    },
+    "N05": {
+      "node_id": "N05",
+      "name": "AU Auditorium",
+      "dataset_name": "AU Auditorium",
+      "navigation_xyz": [
+        -76.714867,
+        2.457411,
+        0.0
+      ],
+      "building_id": "B02",
+      "facility_id": "F05",
+      "kind": "shared_poi",
+      "dimensions_m": null,
+      "height_m": null,
+      "anchor_xyz": [
+        -89,
+        24,
+        12
+      ],
+      "source": "Numbered sketch and B02 outline",
+      "evidence": "Connected LTC outline; building register requests shared-use review.",
+      "confidence": "provisional association",
+      "limitations": "Signage only. No indoor extent, floor, exact door or indoor route inferred."
+    },
+    "N06": {
+      "node_id": "N06",
+      "name": "AU Bike Parking",
+      "dataset_name": "AU Bike Parking",
+      "navigation_xyz": [
+        -107.968729,
+        65.638456,
+        0.0
+      ],
+      "building_id": null,
+      "facility_id": "F06",
+      "kind": "bike_parking",
+      "dimensions_m": [
+        29,
+        11
+      ],
+      "height_m": null,
+      "rotation_degrees": 24,
+      "anchor_xyz": [
+        -105,
+        76,
+        0.12
+      ],
+      "envelope_xy_m": [
+        [
+          -116.0093575989008,
+          65.0778186583666
+        ],
+        [
+          -89.51653932726538,
+          76.8731813075648
+        ],
+        [
+          -93.9906424010992,
+          86.9221813416334
+        ],
+        [
+          -120.48346067273462,
+          75.1268186924352
+        ]
+      ],
+      "source": "Illustrative layout near E-9 pins using numbered sketch and workbook context",
+      "evidence": "Bike parking beyond the LTC cafe approach.",
+      "confidence": "low for physical geometry",
+      "limitations": "Design dimensions only. Location, boundaries, height and use await field review."
+    },
+    "N07": {
+      "node_id": "N07",
+      "name": "FMC",
+      "dataset_name": "FMC",
+      "navigation_xyz": [
+        -124.839711,
+        37.595057,
+        0.0
+      ],
+      "building_id": "B07",
+      "facility_id": "F07",
+      "kind": "building",
+      "source": "metadata.json and building_dimensions.csv",
+      "dimensions_m": [
+        47.4,
+        43.5
+      ],
+      "height_m": 20.0,
+      "anchor_xyz": [
+        -165.69,
+        52.624,
+        20.0
+      ],
+      "evidence": "https://www.openstreetmap.org/way/1257356305",
+      "confidence": "mapped outline; estimated height",
+      "solar_illustration": false,
+      "limitations": "2023 model estimate. Door and facade unverified."
+    },
+    "N08": {
+      "node_id": "N08",
+      "name": "AU Photoshop",
+      "dataset_name": "AU Photoshop",
+      "navigation_xyz": [
+        -179.920134,
+        29.900357,
+        0.0
+      ],
+      "building_id": "F08",
+      "facility_id": "F08",
+      "kind": "shop",
+      "dimensions_m": [
+        7,
+        5
+      ],
+      "height_m": 4.9,
+      "rotation_degrees": 30,
+      "anchor_xyz": [
+        -191,
+        43,
+        4.9
+      ],
+      "envelope_xy_m": [
+        [
+          -192.78108891324553,
+          39.0849364905389
+        ],
+        [
+          -186.71891108675447,
+          42.5849364905389
+        ],
+        [
+          -189.21891108675447,
+          46.9150635094611
+        ],
+        [
+          -195.28108891324553,
+          43.4150635094611
+        ]
+      ],
+      "source": "Illustrative layout near E-9 pins using numbered sketch and workbook context",
+      "evidence": "Small shop between NCSA and FMC on sketch.",
+      "confidence": "low for physical geometry",
+      "limitations": "Design dimensions only. Location, boundaries, height and use await field review."
+    },
+    "N09": {
+      "node_id": "N09",
+      "name": "NCSA",
+      "dataset_name": "NCSA",
+      "navigation_xyz": [
+        -195.301955,
+        7.561265,
+        0.0
+      ],
+      "building_id": "B09",
+      "facility_id": "F09",
+      "kind": "building",
+      "source": "metadata.json and building_dimensions.csv",
+      "dimensions_m": [
+        36.1,
+        32.8
+      ],
+      "height_m": 8.0,
+      "anchor_xyz": [
+        -212.32,
+        30.947499999999998,
+        8.0
+      ],
+      "evidence": "https://www.openstreetmap.org/way/1257358282",
+      "confidence": "mapped outline; estimated height",
+      "solar_illustration": false,
+      "limitations": "2023 model estimate. Door and facade unverified."
+    },
+    "N10": {
+      "node_id": "N10",
+      "name": "IAA",
+      "dataset_name": "IAA",
+      "navigation_xyz": [
+        -137.243211,
+        -13.043183,
+        0.0
+      ],
+      "building_id": "B10",
+      "facility_id": "F10",
+      "kind": "building",
+      "source": "metadata.json and building_dimensions.csv",
+      "dimensions_m": [
+        43.8,
+        40.4
+      ],
+      "height_m": 23.5,
+      "anchor_xyz": [
+        -118.19347826086958,
+        -3.226086956521739,
+        23.5
+      ],
+      "evidence": "https://www.openstreetmap.org/way/1252867079",
+      "confidence": "mapped outline; estimated height",
+      "solar_illustration": false,
+      "limitations": "2023 model estimate. Door and facade unverified."
+    },
+    "N11": {
+      "node_id": "N11",
+      "name": "AU Arena",
+      "dataset_name": "AU Arena",
+      "navigation_xyz": [
+        -143.199852,
+        -21.727519,
+        0.0
+      ],
+      "building_id": null,
+      "facility_id": "F11",
+      "kind": "recreation",
+      "dimensions_m": [
+        9,
+        6
+      ],
+      "height_m": null,
+      "rotation_degrees": 28,
+      "anchor_xyz": [
+        -146,
+        -31,
+        0.12
+      ],
+      "envelope_xy_m": [
+        [
+          -148.5648494795075,
+          -35.761464811113285
+        ],
+        [
+          -140.61832114377714,
+          -31.536220746040275
+        ],
+        [
+          -143.4351505204925,
+          -26.23853518888671
+        ],
+        [
+          -151.38167885622286,
+          -30.463779253959725
+        ]
+      ],
+      "source": "Illustrative layout near E-9 pins using numbered sketch and workbook context",
+      "evidence": "Arena beside IAA. Activity and enclosure unresolved.",
+      "confidence": "low for physical geometry",
+      "limitations": "Design dimensions only. Location, boundaries, height and use await field review."
+    },
+    "N12": {
+      "node_id": "N12",
+      "name": "Mini Block",
+      "dataset_name": "Mini Block",
+      "navigation_xyz": [
+        -233.252413,
+        22.205658,
+        0.0
+      ],
+      "building_id": "F12",
+      "facility_id": "F12",
+      "kind": "block",
+      "dimensions_m": [
+        11,
+        9
+      ],
+      "height_m": 8.4,
+      "rotation_degrees": 30,
+      "anchor_xyz": [
+        -244,
+        34,
+        8.4
+      ],
+      "envelope_xy_m": [
+        [
+          -246.51313972081442,
+          27.352885682970026
+        ],
+        [
+          -236.98686027918558,
+          32.852885682970026
+        ],
+        [
+          -241.48686027918558,
+          40.647114317029974
+        ],
+        [
+          -251.01313972081442,
+          35.147114317029974
+        ]
+      ],
+      "source": "Illustrative layout near E-9 pins using numbered sketch and workbook context",
+      "evidence": "Mini Block near the north side of B Block, also named in imagery.",
+      "confidence": "low for physical geometry",
+      "limitations": "Design dimensions only. Location, boundaries, height and use await field review."
+    },
+    "N13": {
+      "node_id": "N13",
+      "name": "Hall I",
+      "dataset_name": "Hall1",
+      "navigation_xyz": [
+        -263.516585,
+        26.798014,
+        0.0
+      ],
+      "building_id": "F13",
+      "facility_id": "F13",
+      "kind": "pavilion",
+      "dimensions_m": [
+        8,
+        5.5
+      ],
+      "height_m": 5.2,
+      "rotation_degrees": 30,
+      "anchor_xyz": [
+        -268,
+        31,
+        5.2
+      ],
+      "envelope_xy_m": [
+        [
+          -270.08910161513774,
+          26.618430139592792
+        ],
+        [
+          -263.16089838486226,
+          30.618430139592792
+        ],
+        [
+          -265.91089838486226,
+          35.381569860407204
+        ],
+        [
+          -272.83910161513774,
+          31.381569860407208
+        ]
+      ],
+      "source": "Illustrative layout near E-9 pins using numbered sketch and workbook context",
+      "evidence": "Hall I next to Common Room on sketch. Separation uncertain.",
+      "confidence": "low for physical geometry",
+      "limitations": "Design dimensions only. Location, boundaries, height and use await field review."
+    },
+    "N14": {
+      "node_id": "N14",
+      "name": "Common Room",
+      "dataset_name": "Common Room",
+      "navigation_xyz": [
+        -260.719982,
+        16.884678,
+        0.0
+      ],
+      "building_id": "F14",
+      "facility_id": "F14",
+      "kind": "pavilion",
+      "dimensions_m": [
+        8,
+        5.5
+      ],
+      "height_m": 5.2,
+      "rotation_degrees": 30,
+      "anchor_xyz": [
+        -269,
+        16,
+        5.2
+      ],
+      "envelope_xy_m": [
+        [
+          -271.08910161513774,
+          11.618430139592792
+        ],
+        [
+          -264.16089838486226,
+          15.618430139592792
+        ],
+        [
+          -266.91089838486226,
+          20.381569860407208
+        ],
+        [
+          -273.83910161513774,
+          16.381569860407208
+        ]
+      ],
+      "source": "Illustrative layout near E-9 pins using numbered sketch and workbook context",
+      "evidence": "Common Room beside Hall I. Separation uncertain.",
+      "confidence": "low for physical geometry",
+      "limitations": "Design dimensions only. Location, boundaries, height and use await field review."
+    },
+    "N15": {
+      "node_id": "N15",
+      "name": "B Block",
+      "dataset_name": "B Block",
+      "navigation_xyz": [
+        -220.108957,
+        -9.818526,
+        0.0
+      ],
+      "building_id": "B15",
+      "facility_id": "F15",
+      "kind": "building",
+      "source": "metadata.json and building_dimensions.csv",
+      "dimensions_m": [
+        47.2,
+        30.9
+      ],
+      "height_m": 11.0,
+      "anchor_xyz": [
+        -243.355,
+        -5.242499999999999,
+        11.0
+      ],
+      "evidence": "https://www.openstreetmap.org/way/1378424564",
+      "confidence": "mapped outline; estimated height",
+      "solar_illustration": true,
+      "limitations": "2023 model estimate. Door and facade unverified."
+    },
+    "N16": {
+      "node_id": "N16",
+      "name": "A Block",
+      "dataset_name": "A Block",
+      "navigation_xyz": [
+        -234.001618,
+        -65.905324,
+        0.0
+      ],
+      "building_id": "B16",
+      "facility_id": "F16",
+      "kind": "building",
+      "source": "metadata.json and building_dimensions.csv",
+      "dimensions_m": [
+        47.2,
+        33.9
+      ],
+      "height_m": 12.0,
+      "anchor_xyz": [
+        -258.9425,
+        -56.5125,
+        12.0
+      ],
+      "evidence": "https://www.openstreetmap.org/way/1378423936",
+      "confidence": "mapped outline; estimated height",
+      "solar_illustration": true,
+      "limitations": "2023 model estimate. Door and facade unverified."
+    },
+    "N17": {
+      "node_id": "N17",
+      "name": "Admin Block",
+      "dataset_name": "Admin Block",
+      "navigation_xyz": [
+        -219.359752,
+        -69.886108,
+        0.0
+      ],
+      "building_id": "B17",
+      "facility_id": "F17",
+      "kind": "building",
+      "source": "metadata.json and building_dimensions.csv",
+      "dimensions_m": [
+        39.8,
+        17.4
+      ],
+      "height_m": 7.5,
+      "anchor_xyz": [
+        -212.245,
+        -52.36333333333332,
+        7.5
+      ],
+      "evidence": "https://www.openstreetmap.org/way/1378424565",
+      "confidence": "mapped outline; estimated height",
+      "solar_illustration": false,
+      "limitations": "2023 model estimate. Door and facade unverified."
+    },
+    "N18": {
+      "node_id": "N18",
+      "name": "Cafe",
+      "dataset_name": "Cafe",
+      "navigation_xyz": [
+        -163.345135,
+        -51.372127,
+        0.0
+      ],
+      "building_id": "F18",
+      "facility_id": "F18",
+      "kind": "cafe",
+      "dimensions_m": [
+        18,
+        12
+      ],
+      "height_m": 6.0,
+      "rotation_degrees": -60,
+      "anchor_xyz": [
+        -171,
+        -64,
+        6.0
+      ],
+      "envelope_xy_m": [
+        [
+          -180.69615242270663,
+          -59.20577136594005
+        ],
+        [
+          -171.69615242270663,
+          -74.79422863405995
+        ],
+        [
+          -161.30384757729337,
+          -68.79422863405995
+        ],
+        [
+          -170.30384757729337,
+          -53.20577136594005
+        ]
+      ],
+      "source": "Illustrative layout near E-9 pins using numbered sketch and workbook context",
+      "evidence": "Cafe between Admin and Tuck Shop. Canopy or building unresolved.",
+      "confidence": "low for physical geometry",
+      "limitations": "Design dimensions only. Location, boundaries, height and use await field review."
+    },
+    "N19": {
+      "node_id": "N19",
+      "name": "Futsal Ground",
+      "dataset_name": "Futsal Ground",
+      "navigation_xyz": [
+        -234.251353,
+        -84.5305,
+        0.0
+      ],
+      "building_id": null,
+      "facility_id": "F19",
+      "kind": "futsal",
+      "dimensions_m": [
+        30,
+        16
+      ],
+      "height_m": null,
+      "rotation_degrees": 12,
+      "anchor_xyz": [
+        -248,
+        -98,
+        0.12
+      ],
+      "envelope_xy_m": [
+        [
+          -261.008920484465,
+          -108.94385616813683
+        ],
+        [
+          -231.66449246245082,
+          -102.70650544360406
+        ],
+        [
+          -234.99107951553498,
+          -87.05614383186317
+        ],
+        [
+          -264.3355075375492,
+          -93.29349455639594
+        ]
+      ],
+      "source": "Illustrative layout near E-9 pins using numbered sketch and workbook context",
+      "evidence": "Futsal between A Block and Sports Complex 1.",
+      "confidence": "low for physical geometry",
+      "limitations": "Design dimensions only. Location, boundaries, height and use await field review."
+    },
+    "N20": {
+      "node_id": "N20",
+      "name": "Sports Complex 1",
+      "dataset_name": "Sports Complex 1",
+      "navigation_xyz": [
+        -233.270912,
+        -123.648929,
+        0.0
+      ],
+      "building_id": null,
+      "facility_id": "F20",
+      "kind": "recreation",
+      "dimensions_m": [
+        25,
+        16
+      ],
+      "height_m": null,
+      "rotation_degrees": 6,
+      "anchor_xyz": [
+        -237,
+        -134,
+        0.12
+      ],
+      "envelope_xy_m": [
+        [
+          -248.5952959859622,
+          -143.26278095379186
+        ],
+        [
+          -223.73224860175537,
+          -140.6495693721005
+        ],
+        [
+          -225.4047040140378,
+          -124.73721904620814
+        ],
+        [
+          -250.26775139824463,
+          -127.3504306278995
+        ]
+      ],
+      "source": "Illustrative layout near E-9 pins using numbered sketch and workbook context",
+      "evidence": "Open recreation area beyond futsal, near parking.",
+      "confidence": "low for physical geometry",
+      "limitations": "Design dimensions only. Location, boundaries, height and use await field review."
+    },
+    "N21": {
+      "node_id": "N21",
+      "name": "C Block",
+      "dataset_name": "C Block",
+      "navigation_xyz": [
+        -276.419556,
+        -108.348486,
+        0.0
+      ],
+      "building_id": "B21",
+      "facility_id": "F21",
+      "kind": "building",
+      "source": "metadata.json and building_dimensions.csv",
+      "dimensions_m": [
+        35.2,
+        26.1
+      ],
+      "height_m": 21.5,
+      "anchor_xyz": [
+        -296.8014285714286,
+        -82.33571428571429,
+        21.5
+      ],
+      "evidence": "https://www.openstreetmap.org/way/1252867425",
+      "confidence": "mapped outline; estimated height",
+      "solar_illustration": false,
+      "limitations": "2023 model estimate. Door and facade unverified."
+    },
+    "N22": {
+      "node_id": "N22",
+      "name": "Masjid",
+      "dataset_name": "Masjid",
+      "navigation_xyz": [
+        -291.061422,
+        -51.516681,
+        0.0
+      ],
+      "building_id": "B22",
+      "facility_id": "F22",
+      "kind": "building",
+      "source": "metadata.json and building_dimensions.csv",
+      "dimensions_m": [
+        36.1,
+        28.7
+      ],
+      "height_m": 19.5,
+      "anchor_xyz": [
+        -317.0,
+        -30.955,
+        19.5
+      ],
+      "evidence": "https://www.openstreetmap.org/way/1546879891",
+      "confidence": "mapped outline; estimated height",
+      "solar_illustration": false,
+      "limitations": "2023 model estimate. Door and facade unverified."
+    },
+    "N23": {
+      "node_id": "N23",
+      "name": "Sports Complex 2",
+      "dataset_name": "Sports Complex 2",
+      "navigation_xyz": [
+        -280.147081,
+        -5.348483,
+        0.0
+      ],
+      "building_id": null,
+      "facility_id": "F23",
+      "kind": "recreation",
+      "dimensions_m": [
+        28,
+        16
+      ],
+      "height_m": null,
+      "rotation_degrees": 30,
+      "anchor_xyz": [
+        -287,
+        6,
+        0.12
+      ],
+      "envelope_xy_m": [
+        [
+          -295.12435565298216,
+          -7.928203230275509
+        ],
+        [
+          -270.87564434701784,
+          6.07179676972449
+        ],
+        [
+          -278.87564434701784,
+          19.92820323027551
+        ],
+        [
+          -303.12435565298216,
+          5.9282032302755105
+        ]
+      ],
+      "source": "Illustrative layout near E-9 pins using numbered sketch and workbook context",
+      "evidence": "Sports Complex 2 between Masjid and Hall I. Striped surface cue only.",
+      "confidence": "low for physical geometry",
+      "limitations": "Design dimensions only. Location, boundaries, height and use await field review."
+    },
+    "N24": {
+      "node_id": "N24",
+      "name": "Tuck Shop",
+      "dataset_name": "TUCK Shop",
+      "navigation_xyz": [
+        -138.649127,
+        -42.476521,
+        0.0
+      ],
+      "building_id": "F24",
+      "facility_id": "F24",
+      "kind": "shop",
+      "dimensions_m": [
+        9,
+        5
+      ],
+      "height_m": 4.9,
+      "rotation_degrees": -60,
+      "anchor_xyz": [
+        -141,
+        -52,
+        4.9
+      ],
+      "envelope_xy_m": [
+        [
+          -145.4150635094611,
+          -49.352885682970026
+        ],
+        [
+          -140.9150635094611,
+          -57.147114317029974
+        ],
+        [
+          -136.5849364905389,
+          -54.647114317029974
+        ],
+        [
+          -141.0849364905389,
+          -46.852885682970026
+        ]
+      ],
+      "source": "Illustrative layout near E-9 pins using numbered sketch and workbook context",
+      "evidence": "Small shop between Cafe and IAA, beside the garden approach.",
+      "confidence": "low for physical geometry",
+      "limitations": "Design dimensions only. Location, boundaries, height and use await field review."
+    },
+    "N25": {
+      "node_id": "N25",
+      "name": "Parking",
+      "dataset_name": "Parking",
+      "navigation_xyz": [
+        -280.720546,
+        -141.106557,
+        0.0
+      ],
+      "building_id": null,
+      "facility_id": "F25",
+      "kind": "parking",
+      "dimensions_m": [
+        25,
+        16
+      ],
+      "height_m": null,
+      "rotation_degrees": 23,
+      "anchor_xyz": [
+        -292,
+        -131,
+        0.12
+      ],
+      "envelope_xy_m": [
+        [
+          -300.3804616402413,
+          -143.24817793373543
+        ],
+        [
+          -277.36784030393034,
+          -133.47989972150359
+        ],
+        [
+          -283.6195383597587,
+          -118.75182206626455
+        ],
+        [
+          -306.63215969606966,
+          -128.52010027849641
+        ]
+      ],
+      "source": "Illustrative layout near E-9 pins using numbered sketch and workbook context",
+      "evidence": "Parking at the C Block end of campus.",
+      "confidence": "low for physical geometry",
+      "limitations": "Design dimensions only. Location, boundaries, height and use await field review."
+    }
+  },
+  "decoration": "Landscaping, furnishings, vehicles, signage and surface markings are illustrative.",
+  "rooftop": "B02, B15 and B16: representative array patterns only. No measured counts or specifications."
+}

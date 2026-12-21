@@ -10,6 +10,7 @@ from mathutils import Matrix
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from generate_campus import MODEL, inputs
+from facility_plan import inventory
 import surfaces
 from core.coordinates import node_position
 from validate_campus import validate
@@ -58,6 +59,9 @@ def cutout_leaves(path):
     raw = path.read_bytes()
     length = struct.unpack_from("<I",raw,12)[0]
     doc = json.loads(raw[20:20+length])
+    doc["asset"]["extras"] = dict(origin="N01", units="metres", world_axes=["east","up","south"],
+                                 metadata_axes=["east","north","up"], status="unverified simulation",
+                                 credits=bpy.context.scene["credits"], heights=bpy.context.scene["heights"])
     binary = raw[20+length:]
     for mat in doc["materials"]:
         if mat["name"] in surfaces.FOLIAGE:
@@ -74,16 +78,22 @@ def export():
     scene = bpy.context.scene
     campus, flagged, traces, register = inputs()
     validate(scene, campus, flagged, traces, register)
+    manifest = inventory(campus,register)
+    if json.loads(MODEL.with_name("visual_geometry.json").read_text(encoding="utf-8")) != manifest:
+        raise ValueError("Rebuild the campus and visual manifest together before exporting")
+    records = manifest["destinations"]
     meshes, palette = [], {}
     data = dict(schema_version=1, campus_id="e9", status=campus.data["status"],
                 coordinates=dict(units="metres", axes=["east","north","up"],
                                  origin_node="N01", origin=campus.data["origin"]),
                 provenance=dict(sources=campus.data["sources"], credits=scene["credits"],
                                 notice=scene["notice"], heights=scene["heights"],
-                                illustrative="Facades, landscaping, ground, markers and 2 m paving"),
+                                illustrative="Facilities, facades, landscaping, ground, markers and 2 m paving"),
+                visual_manifest="visual_geometry.json",
                 review_edges=sorted(flagged), materials=palette, meshes=meshes,
                 labels=[dict(id=o["target_id"], node_id=o["node_id"], name=o.data.body,
-                             anchor=list(o["anchor"])) for o in bpy.data.collections["Labels"].objects])
+                             anchor=list(o["anchor"]), navigation_xyz=records[o["node_id"]]["navigation_xyz"])
+                        for o in bpy.data.collections["Labels"].objects])
     bpy.ops.object.select_all(action="DESELECT")
     # Bake the evaluated curves and object transforms in this disposable process.
     graph = bpy.context.evaluated_depsgraph_get()
@@ -93,6 +103,28 @@ def export():
             paving.nodes.remove(node)
     for group, category in LAYERS.items():
         for obj in sorted(list(bpy.data.collections[group].objects), key=lambda o: o.name):
+            # Export one object per destination. Use its visible facility in place
+            # of the hidden pin, retaining the independent routing position below.
+            item = records.get(obj.name)
+            obj["visibility_group"] = category
+            if item:
+                obj["facility_id"] = item["facility_id"]
+                obj["representation"] = item["kind"]
+                obj["display_name"] = item["name"]
+                if item["building_id"]:
+                    obj["building_id"] = item["building_id"]
+                if item["kind"] != "building":
+                    physical = scene.objects[item["facility_id"]]
+                    obj.data = physical.data.copy()
+                    obj.matrix_world = physical.matrix_world.copy()
+                    obj.hide_set(False)
+                    obj.hide_render = False
+                    obj["illustrative"] = True
+                    if "marker_only" in obj:
+                        del obj["marker_only"]
+                    obj["visibility_group"] = "signage" if item["kind"]=="shared_poi" else "facility"
+                else:
+                    obj["visibility_group"] = "pin"
             if obj.type == "CURVE":
                 converted = bpy.data.meshes.new_from_object(obj.evaluated_get(graph))
                 surfaces.project(converted)
@@ -113,6 +145,9 @@ def export():
             record = geometry(obj, category, palette)
             if category in ("destination", "junction"):
                 record["position"] = node_position(campus.nodes[obj.name])
+                obj["navigation_xyz"] = record["navigation_xyz"] = list(record["position"])
+            if item:
+                obj["visual_anchor_xyz"] = record["visual_anchor_xyz"] = list(map(float,item["anchor_xyz"]))
             if category == "path":
                 record["centerline"] = traces[obj.name]
             meshes.append(record)

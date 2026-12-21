@@ -10,6 +10,7 @@ import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from generate_campus import COLLECTIONS, build, inputs
+from facility_plan import check_layout, inventory
 from core.alignment import ModelAlignment
 from core.coordinates import node_position
 
@@ -58,6 +59,21 @@ def validate(scene, campus, flagged, traces, register):
     check(scene.camera.data.type == "ORTHO", "Preview camera")
     check(set(collections["Buildings"].objects.keys()) == set(HEIGHTS), "Unexpected building set")
     check(len(collections["Labels"].objects) == 25, "Label count")
+    check_layout(campus,traces)
+    records = inventory(campus, register)["destinations"]
+    facilities = collections["Facilities"].objects
+    check(set(facilities.keys()) == {r["facility_id"] for r in records.values()
+                                     if r["kind"] != "building"}, "Facility coverage")
+    for label in collections["Labels"].objects:
+        item = records[label["node_id"]]
+        check(matches(label["anchor"], item["anchor_xyz"]), label.name + " anchor")
+        if item["kind"] != "building":
+            obj = facilities[item["facility_id"]]
+            check(obj["node_id"] == label["node_id"] and obj["representation"] == item["kind"],
+                  obj.name + " association")
+            if item["height_m"]:
+                check(matches((0,0,max(v.co.z for v in obj.data.vertices)),
+                              (0,0,item["height_m"])), obj.name + " height")
     check({o["building_id"] for o in collections["Architectural_Details"].objects} == set(HEIGHTS),
           "Facade ownership")
     check({o["edge_id"] for o in collections["Review_Flags"].objects} == flagged, "Review overlay")

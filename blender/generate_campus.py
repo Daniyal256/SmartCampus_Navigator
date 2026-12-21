@@ -18,12 +18,14 @@ from core.coordinates import node_position
 from frontend.campus_data import E9, load_e9
 from visualization.route_geometry import load_traces
 from site_details import facade, landscape
+from facilities import build_facilities
+from facility_plan import SITES, SHARED, check_layout, inventory, rect
 from views import arrange, make_labels
 import surfaces
 
 
 MODEL = ROOT / "blender" / "e9_campus.blend"
-COLLECTIONS = ("Buildings", "Architectural_Details", "Ground", "Walking_Paths",
+COLLECTIONS = ("Buildings", "Architectural_Details", "Ground", "Walking_Paths", "Facilities",
                "Landscape", "Destination_Markers", "Junction_Markers", "Labels",
                "Reference_Geometry", "Preview", "Review_Flags", "Label_Plates")
 PATH_WIDTH = 2.0  # Illustration only. Never used for routing.
@@ -142,24 +144,18 @@ def paths(campus, flagged, traces):
 def markers(campus, register):
     navy = material("Destination", (0.017, 0.066, 0.15))
     junction = material("Junction", (0.025, 0.16, 0.22))
-    gate = material("Main Entrance", (1.0, 0.42, 0.022))
-    parking = material("Parking", (.04, .26, .52))
-    sports = material("Sport", (.76, .22, .06))
     sites = {r["entrance_node"]: r["building_id"] for r in register.values()}
     for key, node in campus.nodes.items():
         destination = node["kind"] == "destination"
         group = "Destination_Markers" if destination else "Junction_Markers"
-        sides, radius, height, mat = (20, 1.65, 3, navy) if destination else (4, 1.35, 1, junction)
-        if key == "N01":
-            sides, radius, height, mat = 24, 2.45, 6, gate
-        elif key in ("N06", "N25"):
-            sides, radius, mat = 4, 2.2, parking
-        elif key in ("N11", "N19", "N20", "N23"):
-            sides, radius, mat = 6, 1.9, sports
+        sides, radius, height, mat = (16, .82, .085, navy) if destination else (4, .64, .06, junction)
         angles = [math.tau*i/sides for i in range(sides)]
         ring = [(radius*math.cos(t), radius*math.sin(t)) for t in angles]
         obj = prism(group, key, ring, height, mat, mat)
         obj.location = node_position(node)
+        if key in SITES or key in SHARED:
+            obj.hide_render = True
+            obj.hide_set(True)
         obj["location_name"] = node["name"]
         if key in sites:
             obj["site"] = sites[key]
@@ -188,9 +184,9 @@ def preview_setup(scene):
     scene.render.resolution_x, scene.render.resolution_y = 2240, 1400
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
-    scene.render.filepath = "//../docs/renders/level2/overview.png"
+    scene.render.filepath = "//../docs/renders/phase4e/plan.png"
     bpy.context.view_layer.update()
-    arrange(scene, "overview")
+    arrange(scene, "plan")
     for screen in bpy.data.screens:
         for area in screen.areas:
             if area.type == "VIEW_3D":
@@ -200,12 +196,14 @@ def preview_setup(scene):
                 space.region_3d.view_distance = 280
                 space.region_3d.view_location = (-160, -35, 0)
                 space.region_3d.view_rotation = camera.rotation_euler.to_quaternion()
-                space.region_3d.view_perspective = "ORTHO"
+                space.region_3d.view_perspective = "CAMERA"
 
 
 def build(campus, flagged, traces, register):
     if not bpy.app.background:
         raise RuntimeError("Use a fresh background process to build the scene")
+    check_layout(campus,traces)
+    records = inventory(campus,register)["destinations"]
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     scene.name = "E-9 | Draft simulation"
@@ -234,9 +232,11 @@ def build(campus, flagged, traces, register):
         "Lawn": (.22,.395,.13), "Sage": (.31,.46,.19),
         "Leaf": (.15,.35,.10), "Olive": (.29,.42,.1),
         "Pine": (.047,.215,.115), "Bark": (.19,.095,.05),
+        "Terracotta": (.51,.17,.08), "Turf": (.044,.27,.153), "Field": (.07,.36,.185),
     }.items():
         material(name, color)
     bounds = [p for points in traces.values() for p in points]
+    bounds.extend((*p,0) for site in SITES.values() for p in rect(site))
     for b in campus.data["buildings"]:
         key, ring, height = b["id"], b["footprint_m"], b["height_m"]
         obj = prism("Buildings", key, ring, height, stone if key in ("B09","B16","B21") else wall, roof)
@@ -257,12 +257,13 @@ def build(campus, flagged, traces, register):
     island = list(dict.fromkeys(tuple(rim[i]) for i in convex_hull_2d(rim)))
     base = prism("Ground", "Ground surface", island, .25, ground, material("Campus", (.32,.425,.255)))
     base.location.z = -.25
+    additions = build_facilities(campus,records)
     landscape(campus.data["buildings"], traces)
     paths(campus, flagged, traces)
     markers(campus, register)
-    make_labels(campus, register, material, add, mesh_object)
+    make_labels(records, material, add, mesh_object)
     preview_setup(scene)
-    surfaces.apply(scene, campus.data["buildings"], traces)
+    surfaces.apply(scene, campus.data["buildings"] + additions, traces)
     bpy.context.view_layer.update()
     return scene
 
@@ -275,3 +276,5 @@ if __name__ == "__main__":
     validate(scene, *data)
     bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=str(MODEL), compress=True, relative_remap=False)
+    MODEL.with_name("visual_geometry.json").write_text(
+        json.dumps(inventory(data[0],data[3]), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
