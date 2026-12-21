@@ -18,8 +18,9 @@ fewest segments can differ from the shortest route in metres.
 The team numbered 25 destinations on a hand-drawn campus sketch. The mapping
 workbook retains the supplied geographic pins alongside proposed routing
 coordinates. Eighteen destinations use candidate access points. An additional
-24 junctions bring the draft network to 49 nodes and 62 candidate two-way
-connections. Each pair appears once in the edge table.
+24 junctions bring the draft network to 49 nodes and 63 two-way
+connections. Each pair appears once in the edge table. The geometry contains
+228 ordered points forming 165 segments.
 
 The source workbook records five Google Maps distance measurements and
 57 satellite trace estimates.\footnote{\raggedright Air University project team,
@@ -32,11 +33,18 @@ distances in metres. The draft assumes a level plane.
 
 Fifteen source lengths fell below the straight-line distance between their
 routing points. To keep the original readings available for review, the
-simulation uses a separate set of weights. For each path with successive
+simulation uses a separate set of weights. For each original path with successive
 projected points $p_0,\ldots,p_k$, the weight is
 $\sum_{i=1}^{k}\lVert p_i-p_{i-1}\rVert_2$, rounded upward to a millimetre
 for numerical consistency. This preserves the straight-line lower bound
 used by A*. The traces approximate the paths and require field checks.
+
+A campus user confirmed a link between Futsal Ground and C Block after
+the workbook was prepared. E63 models this link with six points along the
+north and west sides of the pitch. Its 57.544~m weight is the estimated
+polyline length rounded to the nearest millimetre. It exceeds the
+48.430~m straight-line distance. The precise alignment, length, stairs and
+accessibility remain unverified.
 
 The draft forms one connected component. Ten fixed queries include adjacent
 destinations and cross-campus journeys. Closing the library--auditorium

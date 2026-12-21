@@ -29,7 +29,7 @@ flags to five separate searches. Route sequences list node IDs. Timing varies
 between reruns and the live view does not collect memory measurements.
 
 Saved benchmarks reads Member 3's E-9 CSV and JSON files under `results/`.
-All scenarios uses the committed means. Selecting a query shows its five
+All scenarios uses the saved means. Selecting a query shows its five
 records before algorithm filtering. The original chart and table below the
 interactive view always cover the full run. Missing values are omitted from
 bars, while measured zeros remain in the table. A failed search can still
@@ -51,9 +51,11 @@ No model alignment is declared. The existing 2D graph remains schematic.
 
 ## E-9 campus model and final visual refinement
 
-[Open the editable model](../blender/e9_campus.blend) or review the final
-[overview](renders/final-refinement/overview.png), [plan](renders/final-refinement/plan.png),
-[Masjid](renders/final-refinement/masjid.png) and [C Block and futsal area](renders/final-refinement/c-block.png).
+[Open the editable model](../blender/e9_campus.blend) or review the current
+[plan](renders/final-refinement/plan-corrected.png) and [C Block and futsal area](renders/final-refinement/c-block-corrected.png).
+Checkpoint `98d951c19546bfff08882f641fcf795b90443660` preserves the approved architecture and
+the pre-E63 [overview](renders/final-refinement/overview.png), [plan](renders/final-refinement/plan.png),
+[Masjid](renders/final-refinement/masjid.png) and [C Block](renders/final-refinement/c-block.png).
 Checkpoint `a4e283928dee65a2eaab8c6317e3070375d54333` preserves the Phase 4E model and its earlier Cycles renders
 [overview](renders/phase4e/overview.png), [north-up plan with all 25 destinations](renders/phase4e/plan.png),
 [LTC and IAA](renders/phase4e/ltc-iaa.png), [central and western campus](renders/phase4e/central-west.png)
@@ -87,7 +89,7 @@ checks it against the dataset, then compares it with a fresh build in memory.
 
 Run each command separately and check for a successful exit before proceeding.
 The export script bakes geometry in its own background process without saving
-changes to the BLEND. The optional views command renders four 2240 × 1400
+changes to the BLEND. The optional views command renders the two corrected 2240 × 1400
 Cycles images. Repeatability checks compare objects, coordinates, topology,
 materials, UVs and hashes of 43 packed images. Blender binary headers can vary.
 Use Material Preview or Rendered shading for textures and foliage transparency.
@@ -110,9 +112,10 @@ for Blender's single-precision storage. No independent field anchors exist.
   and Label_Plates are camera-oriented annotations. Hide both while orbiting.
   The saved camera opens on the plan. Short stems link offset captions to
   their projected anchors. Angled views select labels for the subject.
-- **Walking_Paths.** E01–E62 are editable poly curves with 222 ordered points
-  at Z = 0. A shared profile in Reference_Geometry draws a nominal 2 m wide,
-  0.04 m thick surface for visibility. Neither dimension is surveyed.
+- **Walking_Paths.** E01–E63 are editable poly curves with 228 ordered points
+  at Z = 0. The drawn width is 2 m. The standard display surface is 0.04 m
+  thick. E63 uses a 0.044 m profile to avoid overlapping coplanar faces at E56.
+  This 4 mm rendering offset carries no terrain or accessibility information.
   Graph weights are preserved separately. Enable the Review_Flags collection
   in the Outliner (monitor toggle) for red overlays on E06, E12, E17, E18,
   E36, E38, E39, E40, E43, E44, E46, E61 and E62. Hide Buildings and
@@ -216,24 +219,32 @@ The green circle in the local review screenshot `references/image.png`
 spans two issues. The original pavement bevel wound its top faces downwards.
 Reversing the profile makes the 2 m surfaces face up in Blender and the
 exported triangles, retaining every path sample, profile size and graph
-weight. The same pavement texture and scale are applied to all 62 paths.
+weight. The same pavement texture and scale are applied to all 63 paths.
 
-There is also a genuine gap in the graph. E48 ends at N19. E56 from the
+E63 now joins N19 and N21 in both directions. E48 ends at N19. E56 from the
 Masjid and E52 from the south approach meet at N21, the candidate C Block
-access point. The graph and CSV traces support N19 → N40 → N41 → N42 → N21
+access point. Blocking E63 restores N19 → N40 → N41 → N42 → N21
 via E48, E49, E55 and E52 (108.679 m using stored costs). The 2D graph
 and exported geometry retain this topology. N21 lies outside the footprint.
 No surveyed connection from this pin to a door is available.
 
-**E63 is a proposal only.** The numbered sketch places the two destinations
-near one another. The satellite reference does not establish continuity or
-accessibility. One possible route skirts the north and west sides of the
-modelled pitch. In local metres its XY points would be
+**On 21 December 2026 a campus user confirmed the link exists.** Its
+estimated route skirts the north and west sides of the modelled pitch.
+The local XY points in metres are
 `N19 (−234.251353, −84.530500) → (−250, −83) → (−265, −86) → (−267, −99) → (−272, −104) → N21 (−276.419556, −108.348486)`.
 Summing the five Euclidean segments gives an illustrative **57.544 m**.
-The proposed 2 m strip clears the modelled court and nearby obstacles.
-Verify the walkway, junctions, stairs and public access before any adoption.
-E63 is excluded from the dataset, renders, exports, search and benchmarks.
+Blender checks the projected triangles of the 2 m strip against the pitch,
+vegetation, buildings, roof details and other facilities. The original
+planting seed and input segments keep the approved landscaping unchanged.
+E63 adds no new outline review flags. Verify distance, bends, stairs,
+public access and step-free status in the field. The 2D graph shows the
+edge schematically. The trace overlay and 3D exports preserve all six points.
+
+With E63 open, BFS and the three weighted algorithms take one hop in
+either direction. DFS follows adjacency order and takes 692.089 m from
+N19 to N21 and 108.679 m in reverse. It bypasses E63 in both cases.
+The strict step-free policy finds no verified route. The [benchmark
+handoff](member3-evaluation.md) records the B04 result on the updated graph.
 
 ### Masjid and material treatment
 
@@ -331,14 +342,14 @@ settings. Supply separate environment lighting in Three.js.
 
 [GLB](../blender/e9_campus.glb) is glTF 2.0 with metre units. Blender maps
 local (x, y, z) to glTF (x, z, −y), with Y up. To recover the local frame,
-use (X, −Z, Y) on glTF points. The 26,908,336-byte GLB has 133 mesh nodes,
-124,262 triangles, 317 material primitives, 256,781 primitive position entries
+use (X, −Z, Y) on glTF points. The 26,906,348-byte GLB has 134 mesh nodes,
+124,306 triangles, 318 material primitives, 256,853 primitive position entries
 and 42 embedded images. Normals, UV seams and material boundaries split vertices.
-The editable file contains 241 objects and takes 22,289,935 bytes. Phase 4E
+The editable file contains 243 objects and takes 22,284,578 bytes. Phase 4E
 used 23,045,884 GLB bytes and 107,928 triangles. Sizes describe this build.
 
-[Mesh JSON](../blender/e9_campus_mesh.json) schema version 1 uses 133 meshes,
-136,951 within-mesh unique vertices and 124,262 triangles in 7,789,319 bytes. It loads with
+[Mesh JSON](../blender/e9_campus_mesh.json) schema version 1 uses 134 meshes,
+136,975 within-mesh unique vertices and 124,306 triangles in 7,792,081 bytes. It loads with
 Python's standard json module. There is no runtime Blender dependency.
 
 - `coordinates` preserves local XYZ metres with origin metadata. Do not apply
@@ -374,7 +385,7 @@ it twice. The GLB asset extras describe units, axes and credits.
 
 Load the GLB with GLTFLoader, keeping its native Y-up orientation. Map a route
 point (east, north, elevation) to (east, elevation, −north) once. N01 stays at
-zero. Apply any rendering lift above the 0.04 m paving only to the overlay.
+zero. Apply any rendering lift above the 0.044 m maximum paving surface only to the overlay.
 Never rescale graph distances. For picking, walk up from a hit primitive to
 the named node with `userData.category`. Use `building_id` on both shell and
 facade and clone shared materials before fading a single building. Path node
@@ -418,6 +429,7 @@ documentation. Phase 4E assistance included comparing the five local references,
 choosing provisional site envelopes, implementing their geometry, reviewing
 rendered previews and checking the rebuilt assets. Codex also assisted with
 the illustrative Masjid design, material changes, pavement winding diagnosis,
-the proposed E63 alignment and export verification. The route algorithms, campus records and graph renderer come
+the E63 alignment estimate, dataset correction, benchmark rerun and export
+verification. The project member confirmed E63's existence. The route algorithms, campus records and graph renderer come
 from the existing team repository. AI assistance does not establish field
 accuracy or accessibility.

@@ -14,12 +14,11 @@
 The evaluation harness accepts any campus file or CSV bundle accepted by the
 backend loader. The results reported here use Member 2's E-9 walking network
 (\emph{\EvalDataset}), with \EvalLocations{} locations and
-\EvalConnections{} undirected walking connections traced from satellite imagery
-and the team's campus sketch. % DATASET-SPECIFIC
-The network is a \textbf{draft}: every connection is a candidate awaiting the
-field survey, lengths are satellite trace estimates, and stairs and
-accessibility are placeholders (all connections are recorded as stair-free with
-unknown accessibility). The results therefore compare the algorithms on a
+\EvalConnections{} undirected walking connections. The original workbook
+traces are supplemented by E63, whose existence a campus user confirmed.
+The network remains a \textbf{draft}. All connection lengths and alignments
+await field checks. The stairs flags are simulation placeholders and
+accessibility is unknown. The results therefore compare the algorithms on a
 realistic campus-shaped graph, but they are simulation results and are not
 verified walking measurements. The pipeline was first rehearsed on an invented
 37-location multi-floor graph; those results are kept separately in the
@@ -154,7 +153,11 @@ re-running the request without the closure restored the original route; closure
 state therefore does not persist between requests. % DATASET-SPECIFIC
 Closing the direct link between the library and the auditorium lengthened the
 route from the Main Entrance from 95.8~m to 146.2~m, and two successive closures
-on the cross-campus route to the parking area raised its cost in steps. When
+on the cross-campus route to the parking area raised its cost in steps.
+With E15 and E31 closed (B04), all three weighted searches used E63.
+Their minimum cost fell from 462.581~m on the previous graph to
+460.729~m. In a separate check, closing E63 increased the shortest cost
+from Futsal Ground to C Block from 57.544~m to 108.679~m. When
 the only link to the parking area was closed, or all thirteen traces flagged for
 building overlap were closed, all five algorithms correctly reported that no
 route existed. The declared-step-free request also returned no route, as
@@ -191,7 +194,7 @@ are missing or unreliable. BFS is suitable only when the number of connections
 matters more than distance. DFS should not be used for route guidance.
 
 \subsection{Threats to Validity}
-The E-9 network is an unsurveyed draft: connection lengths are satellite trace
+The E-9 network remains unsurveyed. Connection lengths are polyline
 estimates, thirteen traces cross mapped building outlines, and stairs and
 accessibility are placeholders. Route costs may change after the field survey,
 and the benchmark must then be re-run (one command regenerates every table,

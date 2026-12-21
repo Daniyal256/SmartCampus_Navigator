@@ -7,8 +7,9 @@ comparison tables and charts, the mandatory NetworkX/Matplotlib 2D graph,
 and system testing plus the report sections.
 
 > **Status of the numbers.** `results/` now holds the benchmark on Member 2's
-> **E-9 draft network** (`data/campuses/e9`, 49 locations, 62 connections,
-> status `template`). Every link is an unsurveyed candidate, and stairs and
+> **E-9 draft network** (`data/campuses/e9`, 49 locations, 63 connections,
+> status `template`). A campus user confirmed E63 exists. Lengths and
+> alignments await field checks. Stairs and
 > accessibility are placeholders. Report these as simulation results. After the
 > field survey, rerun the two commands under "Rerun after the survey".
 > The earlier rehearsal on the invented 37-location campus is kept in
@@ -110,8 +111,15 @@ reads `optimal`, `min_hops`, `valid`, `unreachable` or `FAIL: …`.
 See `results/algorithm_comparison.md`. UCS, A* and bidirectional search were
 always shortest. BFS matched the shortest route in 11 of 15 reachable runs (worst
 case 1.47x, B01). DFS matched it in 4 (worst case 26.9x, Q02). A* expanded about
-half as many nodes as UCS (10.1 vs 20.6). Bidirectional search used the most time
+half as many nodes as UCS (10.2 vs 20.6). Bidirectional search used the most time
 and memory. B02, B06 and A01 have no route, as expected.
+
+The E63 run retained all 18 scenarios and five warm-ups. The only changed
+route costs were in B04 (E15 and E31 closed). UCS, A* and bidirectional
+search used E63 and improved from 462.581 to 460.729 m. Their mean nonzero
+route cost moved from 190.39 to 190.26 m. This run used CPython 3.12.10
+on Windows. The earlier Linux run used CPython 3.13.18, so timing and
+allocation differences cannot be attributed solely to E63.
 
 ## 2D graph conventions
 

@@ -52,6 +52,37 @@ def check_building(obj, building):
         bm.free()
 
 
+def check_shortcut(scene, surface):
+    """Separate the actual E63 paving triangles from every projected obstacle face."""
+    surface.calc_loop_triangles()
+    strips = [[surface.vertices[i].co.xy for i in tri.vertices]
+              for tri in surface.loop_triangles if tri.normal.z > .999]
+
+    def separate(a, b):
+        # A separating edge normal also handles vertical obstacle faces projected to lines.
+        for triangle in (a, b):
+            for i, p in enumerate(triangle):
+                axis = (p-triangle[i-1]).orthogonal()
+                u = [axis.dot(v) for v in a]
+                v = [axis.dot(v) for v in b]
+                if max(u) < min(v) or max(v) < min(u):
+                    return True
+        return False
+
+    xs, ys = zip(*(p for tri in strips for p in tri))
+    left, right, bottom, top = min(xs), max(xs), min(ys), max(ys)
+    for group in ("Buildings", "Architectural_Details", "Facilities", "Landscape", "Roof_Details"):
+        for obj in scene.collection.children[group].objects:
+            xy = [(obj.matrix_world @ v.co).xy for v in obj.data.vertices]
+            obj.data.calc_loop_triangles()
+            for face in obj.data.loop_triangles:
+                tri = [xy[i] for i in face.vertices]
+                x,y = zip(*tri)
+                if max(x)<left or min(x)>right or max(y)<bottom or min(y)>top:
+                    continue
+                check(all(separate(t,tri) for t in strips), "E63 overlaps " + obj.name)
+
+
 def validate(scene, campus, flagged, traces, register):
     collections = scene.collection.children
     check(set(collections.keys()) == set(COLLECTIONS), "Scene collections")
@@ -99,7 +130,7 @@ def validate(scene, campus, flagged, traces, register):
         if not row["footprint_xy_m"]:
             check(scene.objects[row["entrance_node"]]["marker_only"], row["building_id"])
     paths = collections["Walking_Paths"].objects
-    check(len(paths) == len(traces) == 62, "Path count")
+    check(len(paths) == len(traces) == 63, "Path count")
     check(len(flagged) == 13 and {o.name for o in paths if o["outline_review"]} == flagged,
           "Outline review flags")
     graph = bpy.context.evaluated_depsgraph_get()
@@ -118,14 +149,17 @@ def validate(scene, campus, flagged, traces, register):
         try:
             check(len(surface.polygons) and all(math.isfinite(c) for v in surface.vertices for c in v.co),
                   key + " invalid walking surface")
-            check(math.isclose(max(v.co.z for v in surface.vertices), 0.04, abs_tol=1e-5),
+            expected_top = .044 if key == "E63" else .04
+            check(math.isclose(max(v.co.z for v in surface.vertices), expected_top, abs_tol=1e-5),
                   key + " profile orientation")
             tops = [p for p in surface.polygons if p.center.z > .039]
             check(len(tops)==len(points)-1 and all(p.normal.z>.999 for p in tops),
                   key + " paving must face upward")
+            if key == "E63":
+                check_shortcut(scene, surface)
         finally:
             evaluated.to_mesh_clear()
-    check(total == 222, "Point count")
+    check(total == 228, "Point count")
     for obj in scene.objects:
         if obj.type == "MESH":
             check(all(math.isfinite(c) for v in obj.data.vertices for c in v.co), obj.name)

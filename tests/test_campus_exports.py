@@ -25,7 +25,7 @@ class CampusExports(TestCase):
         self.assertEqual(len(self.meshes), len(self.data["meshes"]))
         self.assertEqual(Counter(m["category"] for m in self.meshes.values()),
                          dict(building=9, facade=9, roof_detail=1, landscape=2, ground=1,
-                              path=62, destination=25, junction=24))
+                              path=63, destination=25, junction=24))
         for color in self.data["materials"].values():
             self.assertRegex(color, "^#[0-9a-f]{6}$")
         for key, mesh in self.meshes.items():
@@ -51,7 +51,7 @@ class CampusExports(TestCase):
         for key, node in self.campus.nodes.items():
             self.assertEqual(tuple(self.meshes[key]["position"]), node_position(node))
         traces = load_traces(self.campus, E9 / "path_points.csv")
-        self.assertEqual(sum(len(self.meshes[k]["centerline"]) for k in traces), 222)
+        self.assertEqual(sum(len(self.meshes[k]["centerline"]) for k in traces), 228)
         self.assertEqual(set(self.data["review_edges"]), self.flagged)
         for edge in self.campus.data["edges"]:
             key = edge["id"]
@@ -104,7 +104,12 @@ class CampusExports(TestCase):
         self.assertEqual(self.meshes["E52"]["centerline"][0], self.meshes["N21"]["position"])
         self.assertEqual(self.meshes["E56"]["centerline"][-1], self.meshes["N21"]["position"])
         self.assertEqual(self.meshes["E48"]["centerline"][-1], self.meshes["N19"]["position"])
-        self.assertNotIn("E63", self.meshes)
+        shortcut = self.meshes["E63"]
+        self.assertEqual(shortcut["centerline"][0], self.meshes["N19"]["position"])
+        self.assertEqual(shortcut["centerline"][-1], self.meshes["N21"]["position"])
+        self.assertEqual(set(shortcut["face_materials"]), {"Candidate walkway"})
+        self.assertEqual(max(p[2] for p in shortcut["vertices"]), .044)
+        self.assertFalse(shortcut["outline_review"])
 
     def test_landscaping_clearance(self):
         traces = load_traces(self.campus, E9 / "path_points.csv")

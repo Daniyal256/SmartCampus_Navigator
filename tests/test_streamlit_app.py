@@ -73,6 +73,23 @@ class PlannerTests(TestCase):
         self.assertEqual(app.metric[0].value, original)
         self.assertEqual(app.multiselect[0].value, [])
 
+    def test_e63_replans_on_closure_and_reopening(self):
+        app = self.app
+        campus,_ = load_e9()
+        agent = NavigationAgent(campus)
+        app.selectbox(key="start").set_value("N19")
+        app.selectbox(key="goal").set_value("N21").run()
+        for closed in ([], ["E63"], []):
+            app.multiselect(key="blocked").set_value(closed).run()
+            self.assertFalse(app.exception)
+            route = agent.plan("N19","N21",blocked_edges=closed)
+            self.assertEqual(app.metric[0].value,f"{route.distance_m:.3f} m")
+            self.assertEqual(app.metric[3].value,str(route.hops))
+            self.assertEqual(any("via E63" in m.value for m in app.markdown),not closed)
+        app.radio(key="policy").set_value("Strict step-free").run()
+        self.assertFalse(app.metric)
+        self.assertIn("No verified step-free", app.warning[0].value)
+
     def test_policies(self):
         app = self.app
         app.radio(key="policy").set_value("Avoid stairs").run()

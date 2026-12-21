@@ -129,7 +129,8 @@ if __name__ == "__main__":
     scene = bpy.context.scene
     folder = Path(__file__).resolve().parents[1] / "docs" / "renders" / "final-refinement"
     folder.mkdir(parents=True, exist_ok=True)
-    for name in VIEWS:
+    # Keep the four approved reference renders intact.
+    for name in ("c-block", "plan"):
         arrange(scene, name)
-        scene.render.filepath = str(folder / (name + ".png"))
+        scene.render.filepath = str(folder / (name + "-corrected.png"))
         bpy.ops.render.render(write_still=True)

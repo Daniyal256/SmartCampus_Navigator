@@ -1,6 +1,6 @@
 # Member 2 | Air University E-9 integration handoff
 
-**Use this package for simulation and team testing.** The field survey and independent 3D alignment are pending. All 62 walking links are candidates.
+**Use this package for simulation and team testing.** The field survey and independent 3D alignment are pending. The 63 links include E63, whose existence was confirmed by a campus user. The 57.544 m cost and alignment remain estimates, with unknown stairs and accessibility.
 
 ## Run in the team repository
 
@@ -16,7 +16,11 @@ The first routing example goes from Main Entrance to Central Library. The minimu
 
 ## Verification results
 
-- The 49 nodes and 62 edge records match the source workbook. The simulation recomputes lengths from 160 trace segments, since 15 original lengths are below the distances between the routing pins. Original lengths remain in field_checks.csv.
+- The 49 nodes and first 62 edge records match the workbook. The original 160 trace segments are preserved. E63 adds six points and five segments for 228 points and 165 segments overall. Original readings remain in field_checks.csv.
+- After adding E63 the Euclidean heuristic stayed at or below the NetworkX Dijkstra cost for all 2,401 ordered node pairs. UCS, A* and weighted bidirectional search matched the oracle on all 7,203 requests.
+
+### Original handoff checks before E63
+
 - All 89 unit tests and 10 backend CLI checks passed. An independent Floyd-Warshall calculation checked weighted costs and minimum hop counts across all 2,401 ordered endpoint pairs, including same-point requests. All five algorithms returned valid results. Closing each edge individually across the ten test queries added 3,100 checks.
 - The nine model footprints, approximate dimensions and heights match the source calculations. Twelve other site records have no separate model. See data/campuses/e9/data_sources.md for assumptions, credits and survey notes.
 

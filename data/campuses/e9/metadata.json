@@ -3,7 +3,7 @@
   "campus_id": "e9",
   "name": "Air University E-9 | Draft walking simulation",
   "status": "template",
-  "notes": "Unverified candidate paths. All stairs flags are simulation placeholders. No accessibility claims.",
+  "notes": "Draft simulation. E63 existence confirmed by a campus user. Alignment and lengths await survey. All stairs flags are simulation placeholders. No accessibility claims.",
   "csv_coordinates": "local",
   "origin": {
     "latitude": 33.713734,
@@ -18,6 +18,12 @@
       "citation": "AU Walking Network.xlsx, nodes and trace_points. Air University sketch and Google Maps satellite view, 17 December 2026.",
       "method": "Routing pins and planar polyline lengths from draft traces. Date refers to image review.",
       "collected_on": "2026-12-17"
+    },
+    {
+      "id": "e63_confirmation",
+      "citation": "Campus user confirmation of the Futsal Ground to C Block connection on 21 December 2026.",
+      "method": "Existence only. Estimated two-way alignment around the pitch, rounded to the nearest millimetre. Length, alignment, stairs and accessibility await field checks.",
+      "collected_on": "2026-12-21"
     },
     {
       "id": "osm_outlines",

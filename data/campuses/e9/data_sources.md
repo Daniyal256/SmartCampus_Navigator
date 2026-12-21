@@ -16,7 +16,13 @@ The references folder contains the original sketch, the numbered sketch, the dra
 
 - The nodes sheet preserves the 25 supplied pins. The routing version uses 18 proposed access points, seven retained pins and 24 proposed junctions. Check entrances before using these coordinates for navigation.
 - The connections sheet labels E01–E05 as Google Maps measurements and 57 other lengths as satellite estimates. The original readings and route-specific survey notes appear in field_checks.csv. All 62 are pending.
-- Fifteen original lengths fall below the direct distance between routing pins. For a consistent simulation, all weights use the sum of projected trace segments rounded upward to the next millimetre. The extra digits prevent rounding errors in validation. They do not represent survey accuracy. The first five traces approximate the measured paths.
+- Fifteen original lengths fall below the direct distance between routing pins. The original E01–E62 weights use the sum of projected trace segments rounded upward to the next millimetre. The extra digits prevent rounding errors in validation. They do not represent survey accuracy. The first five traces approximate the measured paths.
+
+## E63 correction
+
+On 21 December 2026 a campus user confirmed the existence of the Futsal Ground–C Block connection. The workbook and reference map predate E63. The current CSV bundle contains 49 nodes (25 destinations and 24 junctions), 63 two-way connections and 228 ordered points across 165 segments. The original 62 records use the default workbook source. E63 uses the separate `e63_confirmation` source.
+
+The approved simulation alignment bends around the north and west sides of the pitch from N19 to N21. Its six local points give 57.54406 m, rounded to the nearest millimetre for the approved 57.544 m cost. This exceeds the 48.42989 m endpoint separation, retaining the A* lower bound. The 13 outline flags are unchanged. All 63 field checks remain pending. Check length, actual bends, public access in both directions, stairs and accessibility on site. The user confirmed existence only.
 
 ## Team handoff
 

@@ -113,7 +113,8 @@ validated explicitly; reopening a path means omitting its ID on the next call.
 - The tests cover all synthetic endpoint pairs, independent weighted/hop reference
   costs, varied graphs, bidirectional stopping, closures, stairs, invalid input,
   unreachable goals, elevations and the CLI.
-- E-9 and H-11 are separate empty collection templates. The demo is invented and
+- The catalog templates are separate from the populated E-9 CSV draft in
+  `data/campuses/e9`. The demo is invented and
   intentionally below the assignment minimums.
 - CSV ingestion is implemented for locations, connections and test queries,
   with metadata, source references and optional geographic projection. Use
@@ -194,6 +195,8 @@ The benchmark measures path cost, expanded nodes, repeated `perf_counter` timing
 and separate `tracemalloc` peak memory. It checks every route against an
 independent NetworkX shortest-path calculation and writes CSV tables, charts, a
 LaTeX table and report macros to `results/`. The results use Member 2's E-9 draft
-network (49 locations, 62 connections, status `template`). They are simulation
-results on unsurveyed candidate paths and must be rerun after the field survey.
+network (49 locations, 63 connections, 228 trace points, status `template`).
+The campus user confirmed E63 exists between Futsal Ground and C Block.
+Its alignment and 57.544 m cost are estimates. Accessibility is unknown.
+These simulation results must be rerun after the field survey.
 See the [Member 3 evaluation handoff](docs/member3-evaluation.md).

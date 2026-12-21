@@ -114,11 +114,17 @@ def poly(group, key, xyz):
 def paths(campus, flagged, traces):
     # A separate, shallow display cross-section leaves the centreline at Z=0.
     half = PATH_WIDTH / 2
-    profile = poly("Reference_Geometry", "Walkway profile",
-                   [(-half, 0, 0), (-half, 0.04, 0), (half, 0.04, 0), (half, 0, 0)])
-    profile.data.splines[0].use_cyclic_u = True
-    profile.hide_render = True
-    profile.hide_set(True)
+    def profile(name, top):
+        section = poly("Reference_Geometry", name,
+                       [(-half, 0, 0), (-half, top, 0), (half, top, 0), (half, 0, 0)])
+        section.data.splines[0].use_cyclic_u = True
+        section.hide_render = True
+        section.hide_set(True)
+        return section
+
+    standard = profile("Walkway profile", .04)
+    # Prevent coplanar faces at the shallow E56/E63 junction in Cycles and glTF.
+    shortcut = profile("E63 display profile", .044)
     normal = material("Candidate walkway", (0.88, 0.88, 0.83))
     review = material("Outline review", (0.79, 0.094, 0.039))
     for edge in campus.data["edges"]:
@@ -126,7 +132,7 @@ def paths(campus, flagged, traces):
         obj = poly("Walking_Paths", key, traces[key])
         obj.data.twist_mode = "Z_UP"
         obj.data.bevel_mode = "OBJECT"
-        obj.data.bevel_object = profile
+        obj.data.bevel_object = shortcut if key == "E63" else standard
         obj.data.use_fill_caps = True
         obj.data.materials.append(normal)
         obj["outline_review"] = key in flagged
@@ -186,7 +192,7 @@ def preview_setup(scene):
     scene.render.resolution_x, scene.render.resolution_y = 2240, 1400
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
-    scene.render.filepath = "//../docs/renders/final-refinement/plan.png"
+    scene.render.filepath = "//../docs/renders/final-refinement/plan-corrected.png"
     bpy.context.view_layer.update()
     arrange(scene, "plan")
     for screen in bpy.data.screens:
@@ -268,7 +274,9 @@ def build(campus, flagged, traces, register):
     base = prism("Ground", "Ground surface", island, .25, ground, material("Campus", (.32,.425,.255)))
     base.location.z = -.25
     additions = build_facilities(campus,records)
-    landscape(campus.data["buildings"], traces)
+    # The seeded planting algorithm depends on the number and order of segments.
+    # Reproduce the approved planting, then check it against the new strip at validation.
+    landscape(campus.data["buildings"], {k:v for k,v in traces.items() if k != "E63"})
     paths(campus, flagged, traces)
     markers(campus, register)
     make_labels(records, material, add, mesh_object)
