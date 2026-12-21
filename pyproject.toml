@@ -22,7 +22,7 @@ py-modules = ["cli"]
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["algorithms*", "core*", "evaluation*", "visualization*"]
+include = ["algorithms*", "core*", "evaluation*", "visualization*", "frontend*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
