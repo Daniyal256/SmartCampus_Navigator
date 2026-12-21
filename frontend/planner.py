@@ -1,6 +1,6 @@
 import streamlit as st
-
 from core.agent import NavigationAgent
+
 from .campus_data import locations
 
 
@@ -17,7 +17,11 @@ def reopen_all():
     st.session_state.blocked = []
 
 
-def plan(campus):
+def search(campus, algorithm, request):
+    return NavigationAgent(campus).plan(algorithm=algorithm, **request)
+
+
+def controls(campus, compare):
     with st.sidebar:
         junctions = st.toggle("Include junctions", key="junctions")
         options = locations(campus, junctions)
@@ -32,7 +36,7 @@ def plan(campus):
         start = st.selectbox("Start", options, key="start", format_func=label)
         goal = st.selectbox("Destination", options, key="goal", format_func=label)
         algorithm = st.selectbox("Algorithm", list(ALGORITHMS), key="algorithm",
-                                 format_func=ALGORITHMS.get)
+                                 format_func=ALGORITHMS.get, disabled=compare)
         policy = st.radio("Routing policy", ["Standard", "Avoid stairs", "Strict step-free"],
                           key="policy")
         if policy == "Avoid stairs":
@@ -46,8 +50,8 @@ def plan(campus):
             st.button("Reopen all paths", on_click=reopen_all)
         st.caption("The route updates automatically when you change a selection.")
 
-    return NavigationAgent(campus).plan(
-        start, goal, algorithm=algorithm, blocked_edges=blocked,
+    return algorithm, dict(
+        start=start, goal=goal, blocked_edges=tuple(blocked),
         avoid_stairs=policy == "Avoid stairs", require_step_free=policy == "Strict step-free",
     )
 
