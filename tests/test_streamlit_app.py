@@ -100,6 +100,25 @@ class PlannerTests(TestCase):
         app.selectbox(key="goal").set_value("N01").run()
         self.assertEqual(app.metric[3].value, "0")
 
+    def test_avoid_stairs_replans_reported_stairways(self):
+        app = self.app
+        cases = (
+            ("N10", "N05", "E14", "99.586 m", "122.809 m"),
+            ("N24", "N18", "E29", "26.372 m", "105.467 m"),
+        )
+        for start, goal, edge, standard, detour in cases:
+            with self.subTest(edge=edge):
+                app.selectbox(key="start").set_value(start)
+                app.selectbox(key="goal").set_value(goal)
+                app.radio(key="policy").set_value("Standard").run()
+                self.assertEqual(app.metric[0].value, standard)
+                self.assertTrue(any(f"via {edge}" in row.value for row in app.markdown))
+
+                app.radio(key="policy").set_value("Avoid stairs").run()
+                self.assertFalse(app.exception)
+                self.assertEqual(app.metric[0].value, detour)
+                self.assertFalse(any(f"via {edge}" in row.value for row in app.markdown))
+
     def test_failed_request(self):
         with patch("frontend.planner.NavigationAgent.plan", side_effect=ValueError("bad edge")):
             self.app.run()

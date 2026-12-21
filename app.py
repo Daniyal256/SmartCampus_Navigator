@@ -65,19 +65,19 @@ mode = settings.segmented_control("Map", ["3D campus", "2D graph"], default="3D 
                                   key="map_mode", label_visibility="collapsed")
 if mode == "2D graph":
     distances = st.toggle("Edge lengths (m)", key="distances")
-    st.caption("S = start   ·   G = goal   ·   Red × = blocked   ·   "
-               "Grey lines show candidate connections, including those excluded by policy. "
+    st.caption("S = start   ·   G = goal   ·   Red × = blocked   ·   Grey dashes = stairs. "
+               "Candidate connections can still appear when excluded by policy. "
                "This diagram omits path bends.")
     figure = campus_figure(campus, result, st.session_state.blocked, distances)
     st.pyplot(figure, clear_figure=True)
 else:
     from frontend.viewer_3d import show_campus
-    show_campus(campus, result, request["blocked_edges"], flagged)
+    show_campus(campus, result, request["blocked_edges"], flagged,
+                avoid_stairs=request["avoid_stairs"])
 details(campus, result, flagged)
 
 with st.expander("About the E-9 data"):
     st.write(f"Dataset status: {campus.data['status']}. "
              f"{len(flagged)} paths may cross building outlines. "
-             "Entrance pins are provisional. Stair flags are placeholders and "
-             "all connections have unknown accessibility.")
+             "Entrance pins and reported stairs await field checks.")
     st.caption("Source: Air University E-9 draft walking network · data/campuses/e9")

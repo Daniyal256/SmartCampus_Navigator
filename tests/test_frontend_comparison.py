@@ -28,7 +28,7 @@ class ComparisonTests(TestCase):
 
     def test_live_conditions(self):
         campus, _ = load_e9()
-        request = dict(start="N01", goal="N05", blocked_edges=("E05", "E31"),
+        request = dict(start="N24", goal="N18", blocked_edges=("E30", "E57"),
                        avoid_stairs=True, require_step_free=False)
         from frontend.planner import search
         with patch("frontend.comparison.search", wraps=search) as run:

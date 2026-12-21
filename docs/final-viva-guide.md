@@ -46,6 +46,6 @@ V counts vertices and E counts undirected links. The graph occupies O(V+E). Spac
 
 **How reliable is the comparison?** Five warm-ups and 100 timed calls per combination. Report the mean of per-query medians. Separate tracemalloc calls measure Python allocations, excluding GPU memory. Three unreachable cases have no path cost. The stationary case is zero. Cost means cover 14 actual journeys. A* saved about 51% of UCS expansions here. Browser loading time is separate.
 
-**Why does avoiding stairs still return paths?** Stair flags are placeholders. Strict mode needs explicit verification. An unknown path cannot support that claim.
+**How do I demonstrate stair avoidance?** Use A* from TUCK Shop to Cafe. Standard takes E29 (26.372 m). Avoid stairs excludes E29 and takes a 105.467 m detour. Strict step-free requires verified step-free connections.
 
 **Who contributed what?** Daniyal built the backend (35% planned), Abdullah supplied mapping and data (15%), Zain built evaluation and 2D visualization (15%), and Abdul Moeed integrated the UI, 3D model and E63 (35%). Disclose ChatGPT and Codex assistance with planning, implementation, debugging, modelling and writing.

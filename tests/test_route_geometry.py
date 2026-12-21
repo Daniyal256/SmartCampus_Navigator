@@ -108,9 +108,17 @@ class GeometryTests(TestCase):
     def test_policies(self):
         for algorithm in ALGORITHMS:
             result = self.agent.plan("N01", "N05", algorithm=algorithm,
-                                     blocked_edges=["E05"], avoid_stairs=True)
+                                     blocked_edges=["E05"])
             self.assertNotIn("E05", result.edge_ids)
             self.assertEqual(self.line(result)[-1], node_position(self.campus.nodes["N05"]))
+            detour = self.agent.plan("N01", "N05", algorithm=algorithm,
+                                     blocked_edges=["E05"], avoid_stairs=True)
+            self.assertNotIn("E14", detour.edge_ids)
+            self.assertEqual(self.line(detour)[-1], node_position(self.campus.nodes["N05"]))
+            no_route = self.agent.plan("N01", "N05", algorithm=algorithm,
+                                       blocked_edges=["E05", "E12"], avoid_stairs=True)
+            self.assertFalse(no_route.found)
+            self.assertEqual(self.line(no_route), ())
         self.assertEqual(self.line(self.agent.plan("N01", "N01")), ((0, 0, 0),))
         self.assertEqual(self.line(self.agent.plan("N01", "N03", require_step_free=True)), ())
         self.assertEqual(self.line(self.agent.plan("N01", "N03", blocked_edges=["E01"])), ())

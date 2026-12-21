@@ -145,6 +145,11 @@ function stroke(points, color, pixels, order, dashed=false) {
     overlays.add(line);
 }
 
+function midpoint(points) {
+    const i = Math.floor(points.length/2);
+    return points.length%2 ? points[i] : vec(points[i-1]).lerp(vec(points[i]),.5).toArray();
+}
+
 function updateRoute() {
     for (const child of overlays.children) {
         child.geometry.dispose();
@@ -158,11 +163,16 @@ function updateRoute() {
     for (const [edge,points] of Object.entries(n.blocked)) {
         stroke(points,0xffffff,7,4);
         stroke(points,0xbd381c,4,5,true);
-        const i = Math.floor(points.length/2);
-        const mid = points.length%2 ? points[i] : vec(points[i-1]).lerp(vec(points[i]),.5).toArray();
-        pin(mid,'cross','×');
+        pin(midpoint(points),'cross','×');
         pins.at(-1).node.title = 'Blocked '+edge;
     }
+    const stairs = Object.entries(n.avoidedStairs);
+    for (const [edge,{trace,marker}] of stairs) {
+        stroke(trace,0xffffff,7,4);
+        stroke(trace,0xa45b00,4,5,true);
+        pin(marker || midpoint(trace),'stairs','Stairs '+edge);
+    }
+    el('stairs-key').hidden = !stairs.length;
     if (n.found && n.route.length>1) {
         stroke(n.route,0xffffff,8,2);
         stroke(n.route,0x1262eb,4.8,3);
@@ -179,7 +189,8 @@ function updateRoute() {
     canvas.setAttribute('aria-label', n.start+' to '+n.goal+' · '+n.algorithm+' · '+
         (n.found ? n.distance.toFixed(3)+' m' : 'no route'));
     canvas.setAttribute('aria-description','Route: '+(n.edges.join(', ') || 'none')+
-        '. Blocked: '+(Object.keys(n.blocked).join(', ') || 'none')+'.');
+        '. Blocked: '+(Object.keys(n.blocked).join(', ') || 'none')+'.'+
+        (stairs.length ? ' Avoided stairs: '+stairs.map(([edge])=>edge).join(', ')+'.' : ''));
     if (view==='fit' && n.found) preset('fit');
     draw();
 }

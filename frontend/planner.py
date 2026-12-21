@@ -40,9 +40,9 @@ def controls(campus, compare):
         policy = st.radio("Routing policy", ["Standard", "Avoid stairs", "Strict step-free"],
                           key="policy")
         if policy == "Avoid stairs":
-            st.caption("No stairs are marked in this draft. This filter cannot confirm access.")
+            st.caption("Excludes connections marked as stairs. Other connections may still need field checks.")
         elif policy == "Strict step-free":
-            st.caption("Only verified step-free connections qualify. None are verified yet.")
+            st.caption("Only verified step-free connections qualify.")
         paths = {edge["id"]: f"{edge['id']} · {edge['name']}" for edge in campus.data["edges"]}
         # The multi-select shrinks on blur. Keep the action above it so a click
         # cannot miss the button when several closures are selected.

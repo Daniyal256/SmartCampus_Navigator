@@ -23,9 +23,22 @@ def world(xyz):
     return [east, up, -north]
 
 
-def route_payload(campus, result, blocked, flagged):
+def route_payload(campus, result, blocked, flagged, *, avoid_stairs=False):
     traces = load_traces(campus, E9 / "path_points.csv")
     line = route_polyline(campus, traces, result)
+    avoided_stairs = {}
+    if avoid_stairs:
+        marker_nodes = campus.data.get("stair_marker_nodes", {})
+        for edge in campus.data["edges"]:
+            edge_id = edge["id"]
+            if not edge["stairs"] or edge_id in blocked:
+                continue
+            marker = marker_nodes.get(edge_id) if isinstance(marker_nodes, dict) else None
+            avoided_stairs[edge_id] = {
+                "trace": [world(point) for point in traces[edge_id]],
+                "marker": (world(node_position(campus.nodes[marker]))
+                           if marker in (edge["from"], edge["to"]) else None),
+            }
     return {
         "algorithm": result.algorithm,
         "found": result.found,
@@ -38,6 +51,7 @@ def route_payload(campus, result, blocked, flagged):
         "review": sorted(flagged.intersection(result.edge_ids)),
         "route": [world(p) for p in line] if result.hops else [],
         "blocked": {edge: [world(p) for p in traces[edge]] for edge in blocked},
+        "avoidedStairs": avoided_stairs,
     }
 
 
@@ -51,9 +65,9 @@ def _assets(version):
     return folder
 
 
-def show_campus(campus, result, blocked, flagged):
+def show_campus(campus, result, blocked, flagged, *, avoid_stairs=False):
     try:
-        payload = route_payload(campus, result, blocked, flagged)
+        payload = route_payload(campus, result, blocked, flagged, avoid_stairs=avoid_stairs)
         version = tuple(p.stat().st_mtime_ns for p in (MODEL, PUBLIC / "index.html", PUBLIC / "viewer.min.js"))
         component = declare_component("e9_map", path=_assets(version).name)
     except (OSError, KeyError, ValueError) as error:

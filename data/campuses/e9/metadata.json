@@ -3,7 +3,10 @@
   "campus_id": "e9",
   "name": "Air University E-9 | Draft walking simulation",
   "status": "template",
-  "notes": "Draft simulation. E63 existence confirmed by a campus user. Alignment and lengths await survey. All stairs flags are simulation placeholders. No accessibility claims.",
+  "notes": "Draft simulation. E63 existence confirmed by a campus user. E14 at junction N28 and E29 are marked as user-reported stairs. Alignment, lengths and accessibility await field checks.",
+  "stair_marker_nodes": {
+    "E14": "N28"
+  },
   "csv_coordinates": "local",
   "origin": {
     "latitude": 33.713734,

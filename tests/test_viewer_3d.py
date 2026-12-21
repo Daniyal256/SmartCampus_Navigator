@@ -81,8 +81,19 @@ class ViewerTests(TestCase):
             self.assertEqual(args["key"], "campus_3d")
             self.assertEqual(args["navigation"]["distance"], 77.244)
             self.assertLess(len(json.dumps(args["navigation"])), 5000)
+            app.selectbox(key="start").set_value("N10")
+            app.selectbox(key="goal").set_value("N05").run()
+            self.assertEqual(declare.return_value.call_args.kwargs["navigation"]["avoidedStairs"], {})
+            app.radio(key="policy").set_value("Avoid stairs").run()
+            detour = declare.return_value.call_args.kwargs["navigation"]
+            stairs = detour["avoidedStairs"]
+            self.assertEqual(stairs["E14"]["trace"], [world(p) for p in self.traces["E14"]])
+            self.assertEqual(stairs["E14"]["marker"], world(node_position(self.campus.nodes["N28"])))
+            self.assertNotIn("E13", stairs)
+            self.assertNotIn("E14", detour["edges"])
+            calls = declare.return_value.call_count
             app.segmented_control(key="map_mode").set_value("2D graph").run()
             self.assertFalse(app.exception)
-            self.assertEqual(declare.return_value.call_count, 1)
-            self.assertEqual(app.metric[0].value, "77.244 m")
+            self.assertEqual(declare.return_value.call_count, calls)
+            self.assertEqual(app.metric[0].value, "122.809 m")
 

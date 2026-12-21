@@ -46,4 +46,12 @@ The nine polygons in building_dimensions.csv come from [© OpenStreetMap contrib
 
 Start with E01–E05. Check both directions and each door, record field_m, stairs, accessibility, date and evidence in field_checks.csv, and set status to Verified only after checking. Use true or false for stairs. Use unknown, verified_step_free or not_step_free for accessibility. Exclude unusable paths from the routing files. Recheck all adjoining traces if a pin moves.
 
-The loader requires boolean stairs. The simulation assigns false to every edge while the survey register preserves unknown. Avoid-stairs results are unsuitable for accessibility evaluation. Replace placeholders and draft lengths in connections.csv with confirmed records and add survey sources to metadata.json. Recheck connectivity, measurements and queries before setting collected status. Update the report counts after revisions.
+Replace draft lengths in connections.csv with measured lengths and add survey sources to metadata.json. Recheck connectivity, measurements and queries before setting collected status. Update the report counts after revisions.
+
+## Edit stair markings
+
+Two user-reported stairways are marked in [connections.csv](connections.csv). E14 approaches the IAA–Auditorium junction (N28) from the lawn path junction (N29). The stairs are reported where that link meets N28. E29 connects TUCK Shop (N24) and Cafe (N18). Both still have pending field checks. The remaining unverified connections use `stairs=false` as a simulation assumption.
+
+Find a link by `edge_id` in `connections.csv`. To mark stairs, set `stairs` to `true` and `accessibility` to `not_step_free`. To remove the stair marking, set `stairs` to `false` and use `unknown` unless you have evidence for a different accessibility status. Record the reason in the corresponding [field check](field_checks.csv). Save the CSV and rerun the route with **Avoid stairs**. Run `python -m scripts.validate_dataset` from the repository root to check the edited bundle.
+
+To position a stair label at a link's endpoint, set the edge ID and endpoint node ID under `stair_marker_nodes` in [metadata.json](metadata.json). Otherwise the viewer places the label near the middle of the link.
