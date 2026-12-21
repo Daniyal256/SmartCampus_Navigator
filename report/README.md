@@ -1,6 +1,19 @@
-# Member 1 report contribution
+# Final submission
 
-This folder supplies Member 1's LaTeX sections for the team IEEE conference report.
+Use `main.tex` as the sole final entry point. The member previews below
+are historical drafts. From the repository root run
+`.\.venv\Scripts\python.exe report\package_overleaf.py` to build
+`outputs/Smart_Campus_Navigator_Overleaf.zip` without duplicating images in Git.
+In Overleaf choose **New Project → Upload Project**, upload the ZIP, set
+**Main document** to **main.tex** and **Compiler** to **pdfLaTeX**.
+Recompile from scratch with BibTeX, then inspect all 8–15 required pages,
+float placement, citations and log warnings. Download the PDF as
+`report/Smart_Campus_Navigator_Report.pdf`. Compilation and final layout
+review remain pending until a TeX environment is available.
+
+## Member 1 report contribution (archive)
+
+This preview supplies Member 1's LaTeX sections for the team IEEE conference report.
 It is not the full 8–15-page team submission and contains no invented benchmark
 results, measured campus claims or work attributed to another member.
 

@@ -1,0 +1,724 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,graphicx,url,cite}
+\usepackage[T1]{fontenc}
+\usepackage{placeins}
+\IfFileExists{report_macros.tex}{\input{report_macros}}{%
+\graphicspath{{../results/charts/}{../results/graphs/}{../docs/screenshots/phase5/}{../docs/renders/final-refinement/}}
+\input{../results/report_macros}}
+\newcommand{\wideimage}[3]{\begin{figure*}[!t]\centering
+\includegraphics[width=\textwidth,height=.52\textheight,keepaspectratio]{#1}
+\caption{#2}\label{#3}\end{figure*}}
+\title{Smart Campus Navigator for Air University}
+\author{\IEEEauthorblockN{Daniyal Haider (241947) \quad Abdul Moeed Raza Kazmi (241920)}
+\IEEEauthorblockN{Sheikh Abdullah Bin Faisal (241869) \quad Zain Ali (241812)}
+\IEEEauthorblockA{Air University, Islamabad\\Artificial Intelligence Lab, Group G-01\\
+Instructor: Maryam Wardah \quad Submission: 21 December 2026}}
+\begin{document}
+\maketitle
+\begin{abstract}
+A visitor who can see a destination may still need a substantial detour to reach its entrance.
+We study this problem on a draft pedestrian network for Air University's E-9 campus.
+A Python agent searches 49 nodes and 63 weighted links using breadth-first, depth-first,
+uniform-cost, A* or bidirectional search. The same result drives a schematic graph
+and an interactive textured model. Across 18 scenarios, the three weighted methods
+matched independent shortest costs in all 15 reachable cases. A* averaged 10.17
+expansions against 20.56 for uniform-cost search. Closing one link near the futsal
+pitch increased the estimated path from 57.544 to 108.679 metres.
+These results establish behaviour on a simulation. Thirteen links require outline
+review and the team has yet to survey access conditions.
+\end{abstract}
+\begin{IEEEkeywords}
+artificial intelligence, graph search, campus navigation, A*, route planning, 3D visualization
+\end{IEEEkeywords}
+
+\section{Introduction}
+Visitors to Air University Islamabad may recognize a building on a campus map
+yet still have difficulty finding its entrance. A route to the centre of a
+building can lead a pedestrian to a wall. Smart Campus Navigator represents
+entrances, walkway junctions and destinations as points on a walking network.
+This representation lets the team compare search algorithms on the same
+routes and show how a closure changes the journey.
+
+\subsection{Problem Statement}
+Given a start, a destination and a set of unavailable paths, the planner must
+return a connected sequence of permitted walking segments and their total
+length, or indicate that the destination is unreachable. The route with the
+fewest segments can differ from the shortest route in metres.
+
+
+\subsection{Research Questions}
+We ask when minimum hops conflict with minimum distance, whether a geometric
+estimate reduces search effort, and how a user can check the consequence of
+a closure on a recognizable map. The scope is outdoor routing between selected
+points on E-9. Users choose both endpoints explicitly. A separate layer stores
+the shape of each walk so that adding a bend need not introduce an artificial
+decision point into a search experiment.
+
+\section{Related Work}
+Classical goal-based agents solve problems by selecting actions that lead from
+an initial state to a goal. Search methods differ in their frontier strategy
+and the information used to select the next state~\cite{russell2020aima}.
+For this project, locations are states, directly walkable connections are
+transitions, and the requested destination defines the goal. Learning a model
+from training examples is not required for this formulation.
+
+Dijkstra's work provides the classical basis for shortest-path search with
+nonnegative costs~\cite{dijkstra1959}. The implemented uniform-cost search uses
+accumulated walking distance as its priority. Hart, Nilsson, and Raphael
+established the formal basis of heuristic minimum-cost search~\cite{hart1968astar};
+our A* implementation adds an admissible geometric estimate to accumulated cost.
+Breadth-first and depth-first search provide contrasting uninformed approaches.
+The project implements these methods itself rather than calling a graph
+library's search routine. The application-specific contribution is the campus
+data contract, filtering logic, coordinate checks, and integration of these
+classical methods, rather than a new shortest-path algorithm.
+
+
+Pedestrian navigation also requires a choice of representation. A schematic
+graph makes degree, branching and alternative paths visible. NetworkX and
+Matplotlib support inspection of graph structure and weighted edges
+\cite{hagberg2008networkx,hunter2007matplotlib}. A perspective view can
+conceal those edges behind a facade, yet supplies cues such as roof shapes
+and sports grounds. We pair these views and use glTF for transferring
+geometry and materials to a browser \cite{gltf,three}. This allows the
+user to compare a computed route with visible landmarks while retaining
+an independent way to inspect its connectivity.
+
+\section{Campus Dataset and Map Construction}
+The team numbered 25 destinations on a hand-drawn campus sketch. The mapping
+workbook retains the supplied geographic pins alongside proposed routing
+coordinates. Eighteen destinations use candidate access points. An additional
+24 junctions bring the draft network to 49 nodes and 63 two-way
+connections. Each pair appears once in the edge table. The geometry contains
+228 ordered points forming 165 segments.
+
+The source workbook records five Google Maps distance measurements and
+57 satellite trace estimates.\footnote{\raggedright Air University project team,
+\emph{AU Walking Network}, sheets nodes, connections and trace\_points.
+Google Maps satellite imagery reviewed 17 December 2026,
+https://maps.google.com/ (33.713734 N, 73.026449 E).}
+The main entrance defines the local origin. A campus-scale equirectangular
+projection converts longitude and latitude offsets to eastward and northward
+distances in metres. The draft assumes a level plane.
+
+Fifteen source lengths fell below the straight-line distance between their
+routing points. To keep the original readings available for review, the
+simulation uses a separate set of weights. For each original path with successive
+projected points $p_0,\ldots,p_k$, the weight is
+$\sum_{i=1}^{k}\lVert p_i-p_{i-1}\rVert_2$, rounded upward to a millimetre
+for numerical consistency. This preserves the straight-line lower bound
+used by A*. The traces approximate the paths and require field checks.
+
+A campus user confirmed a link between Futsal Ground and C Block after
+the workbook was prepared. E63 models this link with six points along the
+north and west sides of the pitch. Its 57.544~m weight is the estimated
+polyline length rounded to the nearest millimetre. It exceeds the
+48.430~m straight-line distance. The precise alignment, length, stairs and
+accessibility remain unverified.
+
+The draft forms one connected component. Ten fixed queries include adjacent
+destinations and cross-campus journeys. Closing the library--auditorium
+segment provides a detour test. Closing the only parking link provides an
+unreachable case. These tests establish graph behaviour only. Public access,
+stairs, elevations and building dimensions still require on-site confirmation.
+
+\subsection{Building Outlines and Route Review}
+Nine named outlines from OpenStreetMap were projected into the local
+coordinate frame.\footnote{\raggedright Map data \copyright{} OpenStreetMap contributors,
+ODbL 1.0, https://www.openstreetmap.org/copyright. Individual way identifiers
+appear in the building register.}
+The smallest enclosing rectangle tested along the convex hull edge directions
+gave approximate exterior dimensions. For example, the administration block
+spans about 39.8 by 17.4 metres. For each outline, the draft model uses the
+median positive height from the 2023 Google Open Buildings raster, sampled
+on a one-metre grid.\footnote{\raggedright Google Research, Open Buildings 2.5D Temporal
+V1, CC BY 4.0. Contains modified Copernicus Sentinel-2 data (2023).
+\url{https://sites.research.google/gr/open-buildings/temporal/}.}
+The nine estimates range from 7.5 to 23.5 metres above local terrain.
+The raster has an effective resolution of about four metres. Roof offsets
+and changes since 2023 limit its use for individual buildings. The model
+uses these estimates only for exterior visualization. Floor counts and
+heights lack field confirmation.
+
+Sampling path traces at intervals of at most 0.25 metres identified
+13 connections entering mapped outlines. Potential explanations include
+covered passages, misplaced pins and tracing errors. Excluding all 13
+would disconnect five destinations from the main entrance. These segments
+therefore have priority for site review.
+
+\subsection{Validation at Two Scales}
+The E-9 bundle \cite{e9} distinguishes destinations from junctions.
+A degree-two bend belongs in a trace when no route choice depends on it.
+For a path with $k$ samples, $k-1$ consecutive pairs describe the walk.
+Subtracting 63 edge starts from 228 samples explains why the model needs
+165 segments. Repeated endpoints on different edges are intentional.
+The geometry loader checks ordering and endpoints before joining traces.
+A valid join establishes continuity in the coordinate system. Only a visit
+can establish whether a gate opens or a gradient is usable.
+
+\begin{table}[!t]\centering
+\caption{How evidence enters the simulation}\label{tab:evidence}
+\begin{tabular}{p{.26\columnwidth}p{.59\columnwidth}}
+\hline
+Record & Permitted interpretation\\\hline
+Sketch and pins & Destination identity and approximate position\\
+Walking traces & Candidate alignment and modelled distance\\
+Nine outlines & Exterior envelopes with estimated heights\\
+E63 feedback & Existence reported by a campus user\\
+Unknown access & Insufficient evidence for strict routing\\\hline
+\end{tabular}\end{table}
+
+\section{AI Methodology}
+\subsection{Weighted Walking Graph}
+The campus is represented as an undirected graph $G=(V,E)$, with locations
+$v\in V$ and explicitly walkable connections $e\in E$. Each edge has a finite
+positive distance $w(e)$ in metres. A route
+$P=(v_0,v_1,\ldots,v_k)$ has cost
+\begin{equation}
+ C(P)=\sum_{i=0}^{k-1}w(v_i,v_{i+1}).
+\end{equation}
+Entrances, junctions, path bends, and floor-transition endpoints must be modeled
+explicitly. Geometric proximity alone does not create a connection. Each physical
+walkway is stored once; adjacency construction supplies both traversal directions.
+The loader rejects self-loops, duplicate undirected pairs, invalid references,
+and nonpositive distances.
+
+The initial state is the start ID. Each action follows an allowed incident
+edge to its neighbour. Equality with the requested destination defines
+the goal test. A state needs no camera pose or previous screen selection.
+
+\subsection{Search Strategies}
+Breadth-first search (BFS) uses a FIFO queue and discovers each node once. It
+minimizes the number of connections, which can differ from minimum walking
+distance when edge weights vary. Depth-first search (DFS) uses an explicit
+stack and returns a route if the destination is reachable; it has no shortest
+route guarantee. The iterative implementation avoids dependence on Python's
+recursion limit.
+
+Uniform-cost search (UCS) uses a minimum heap ordered by accumulated cost $g(n)$.
+A cheaper discovered route updates a node's cost and parent. Obsolete heap
+entries are ignored. The goal is accepted when selected from the heap, rather
+than when first discovered. A* uses the same relaxation mechanism, ordered by
+$f(n)=g(n)+h(n)$. Deterministic insertion counters resolve heap ties, while parent
+maps reconstruct node IDs and edge IDs. Equal-cost routes can have different
+node sequences without violating optimality.
+
+Weighted bidirectional Dijkstra runs cost-ordered searches from the source and
+destination. It keeps the best complete route cost $\mu$ found so far. Before
+reading frontier minima, it removes stale and already settled heap entries.
+Search terminates when the sum of the two valid frontier lower bounds is at
+least $\mu$, or when a frontier is exhausted. A first meeting is only a candidate;
+returning immediately could select a more expensive route. Two parent chains
+are joined to reconstruct the selected route. The implementation assumes the
+validated positive-weight undirected campus graph.
+
+\subsection{Admissible Three-Dimensional Heuristic}
+For a goal $g$, A* uses local metric coordinates $p(n)=(x_n,y_n,z_n)$:
+\begin{equation}
+ h(n)=\|p(n)-p(g)\|_2.
+\end{equation}
+The loader checks that every edge satisfies
+$w(u,v)\geq\|p(u)-p(v)\|_2$, subject to floating-point tolerance.
+For any route from $n$ to $g$, the triangle inequality makes the sum of these
+geometric segment lengths at least $h(n)$. Since each walking weight is at
+least its segment length, $h(n)$ is a lower bound on remaining route cost.
+The same argument gives consistency:
+$h(u)\leq w(u,v)+h(v)$. Removing edges for a closure or accessibility policy
+preserves this lower bound. Invalid measurements are reported rather than
+silently increasing weights or changing coordinates to make a check pass.
+
+\subsection{Closures and Accessibility Policies}
+A planning request supplies its complete set of blocked edge IDs. The backend
+validates these IDs and creates a fresh filtered adjacency map, removing each
+blocked connection in both directions. No closure state is retained between
+requests. Reopening a path means omitting its ID from the next request.
+Repeated planning does not mutate campus data or earlier results.
+
+Stair avoidance removes edges explicitly marked as stairs. Non-stair paths
+with unknown accessibility remain available under this policy. An optional
+stricter policy permits only non-stair edges declared step-free in the dataset.
+That declaration is not verified by the algorithm. Neither mode independently
+establishes wheelchair usability, lift availability, ramp gradients, or entrance
+width. These require evidence from the data-collection team.
+
+
+\subsection{Cost of Search}
+Write $V$ and $E$ for the counts of nodes and undirected edges.
+Building the filtered adjacency lists takes $O(V+E)$ time and space.
+BFS and DFS take $O(V+E)$ time. BFS needs $O(V)$ additional storage.
+DFS marks on removal, so its stack can hold multiple pending entries
+for one vertex and needs up to $O(V+E)$ space. With positive weights
+and a consistent heuristic, the heap searches process at most a linear
+number of successful relaxations. Lazy deletion allows obsolete entries
+to stay in the heap. This gives $O(V+E)$ space and
+$O((V+E)\log V)$ time on this simple graph. A second frontier changes
+the constants. Geometry assembly then takes time proportional to the
+number of selected samples.
+
+\section{System Design and Implementation}
+\subsection{Backend and Request Boundary}
+
+The core uses Python's standard library: dictionaries and sets for graph state,
+\texttt{deque} for BFS, and \texttt{heapq} for weighted search~\cite{python312library}. Individual algorithm
+modules remain separate from loading, coordinates, heuristics, filtering, and
+agent orchestration. The goal-based agent validates endpoint and algorithm
+requests, prepares the filtered graph and positions, selects search, and returns
+an immutable result. Unknown locations or closures produce explicit errors.
+A valid unreachable query returns an empty route and null cost; an identical
+start and destination returns a one-node, zero-cost route.
+
+JSON files and CSV bundles normalize to the same campus contract. A CSV bundle
+contains metadata, locations, connections, and test queries. Validation covers
+headers, required cells, numeric finiteness, booleans, source references, stable
+IDs, duplicate connections, and endpoint membership. Per-row provenance or
+explicit metadata defaults identify measurement sources. Geographic CSV input
+requires a documented origin and is projected to local metres using a
+campus-scale equirectangular approximation. This helper does not survey paths
+or infer indoor positions. Indoor routing would require floor elevations
+and explicit vertical connections.
+
+\begin{figure}[!t]\centering
+\small
+\begin{tabular}{c}
+\fbox{E-9 CSV records and metadata}\\
+$\downarrow$ validation and local positions\\
+\fbox{Weighted graph and ordered traces}\\
+$\downarrow$ endpoints, policy and closed links\\
+\fbox{NavigationAgent $\rightarrow$ selected Python search}\\
+$\downarrow$ SearchResult with cost and ordered IDs\\
+\fbox{Streamlit metrics and route details}\\
+$\swarrow$\hspace{35mm}$\searrow$\\
+\fbox{2D graph}\hspace{8mm}\fbox{Traces + GLB in Three.js}\\
+\end{tabular}
+\caption{The request pipeline. A map click changes an endpoint in Streamlit and starts another request. The GLB supplies appearance only.}
+\label{fig:arch}\end{figure}
+
+\subsection{One Result for Two Views}
+The pipeline in Fig.~\ref{fig:arch} separates the decision to use a link
+from the work of drawing it. Streamlit retains endpoint IDs, algorithm,
+access policy and the set of unavailable edges in session state. A change
+runs the agent again. The result supplies cost, hop count, expanded nodes,
+search time and the ordered route. The NetworkX drawing uses the reported
+edges directly. For WebGL, Python expands the same edges into points.
+The renderer has no adjacency list from which to make a competing choice.
+
+\begin{table}[!t]\centering
+\caption{Route assembly for the active request}\label{tab:assembly}
+\begin{tabular}{p{.91\columnwidth}}\hline
+1. Filter the base graph and call the selected search.\\
+2. Start with an empty line. Send endpoint pins and closure traces even if search fails.\\
+3. For each returned edge in order, read its trace. Reverse the samples if traversal starts at the stored second endpoint.\\
+4. Check the join and omit the duplicate point between successive traces. Transform points to the model frame.\\
+5. Replace the old line and markers. Display the backend cost only for a successful result.\\\hline
+\end{tabular}\end{table}
+
+This distinction matters for a stationary request. A successful route
+from a node to itself has a zero cost and a combined marker. An unreachable
+request also yields an empty line, but displays separate endpoints and
+an unavailable cost. Testing the length of the line alone would conflate
+these two outcomes. Red dashed closure marks remain visible in both cases.
+
+\subsection{Comparisons and Failure Handling}
+The live comparison passes identical conditions to all five algorithms.
+Plotly displays user-selected measures alongside route sequences.
+The saved dashboard reads an independent experiment from disk, including
+the run settings. Missing values stay unavailable. In particular, live
+planning supplies no traced memory sample. A single fast request can
+illustrate a route without supporting a timing conclusion.
+
+The 3D component loads its own assets. A missing file or failed graphics
+initialization produces an error within the map area. Users can select the
+2D graph while keeping the request. The benchmark views have no dependency
+on WebGL scene construction.
+
+\section{Experimental Setup and Evaluation}
+\subsection{Dataset and Queries}
+The evaluation harness accepts any campus file or CSV bundle accepted by the
+backend loader. The results reported here use Member 2's E-9 walking network
+(\emph{\EvalDataset}), with \EvalLocations{} locations and
+\EvalConnections{} undirected walking connections. The original workbook
+traces are supplemented by E63, whose existence a campus user confirmed.
+The network remains a \textbf{draft}. All connection lengths and alignments
+await field checks. The stairs flags are simulation placeholders and
+accessibility is unknown. The results therefore compare the algorithms on a
+realistic campus-shaped graph, but they are simulation results and are not
+verified walking measurements. The pipeline was first rehearsed on an invented
+37-location multi-floor graph; those results are kept separately in the
+repository and are not reported here.
+
+We defined \EvalQueries{} benchmark scenarios. Each scenario fixes a start, a
+destination and the request filters, and every algorithm receives exactly the
+same scenario. The set contains Member 2's ten query pairs (short, long and
+cross-campus routes, alternative approaches, and a case in which the route with
+the fewest connections is longer than the shortest route), single and multiple
+path closures that force re-planning, two closure sets that leave the
+destination unreachable (isolating the parking area, and closing all thirteen
+traces flagged for building overlap), a declared-step-free request, and a start
+equal to the goal. Running all five algorithms on all scenarios gives \EvalRuns{}
+algorithm--query combinations.
+
+\subsection{Metrics}
+Four metrics were recorded for every combination:
+\begin{itemize}
+\item \textbf{Path cost:} the sum of edge weights of the returned route, in metres.
+  We also report the \emph{cost ratio}, the returned cost divided by the
+  independently computed minimum cost (1.0 means a shortest route).
+\item \textbf{Expanded nodes:} the number of expansion events, i.e.\ nodes whose
+  neighbours were processed. Bidirectional search counts the forward and
+  backward searches separately.
+\item \textbf{Execution time:} measured with \texttt{time.perf\_counter()}~\cite{pythontime}
+  around the search function only (search plus parent-chain reconstruction).
+  Graph loading and filtering are done once, outside the timed region. After
+  \EvalWarmup{} warm-up calls, each combination was timed \EvalRepeats{} times;
+  we report the median, and the mean, standard deviation and minimum are stored
+  in the results file. End-to-end planning time is recorded separately.
+\item \textbf{Memory:} the peak of Python allocations traced by
+  \texttt{tracemalloc}~\cite{pythontracemalloc} during a separate, untimed call,
+  relative to the memory already allocated before the call (median of three
+  calls). This is not total process memory. Timing and memory tracing never run
+  at the same time, because tracing slows execution.
+\end{itemize}
+All runs used \EvalPython{} on a single machine (\EvalPlatform).
+
+\subsection{Independent Verification}
+Every returned route was checked against an independent reference. The
+evaluation code builds its own NetworkX~\cite{hagberg2008networkx} graph from
+the raw edge records, applies the scenario's closures and accessibility filters
+itself, and computes the minimum distance (Dijkstra) and the minimum number of
+connections. NetworkX is used only as a reference and for drawing; it does not
+replace the project's own search implementations. A route passes when its
+endpoints match the request, consecutive locations are joined by the reported,
+permitted edges, no location repeats, and the reported cost equals the sum of
+edge distances. In addition, UCS, A* and bidirectional search must equal the
+reference minimum cost, BFS must equal the reference minimum number of
+connections, and every algorithm must agree with the reference about whether
+a route exists. All \EvalRuns{} combinations passed.
+
+\subsection{Results}
+The recorded processor was Intel64 Family 6 Model 186 Stepping 2.
+Mean costs over the 14 nonzero successful journeys were 203.96~m
+for BFS, 481.21~m for DFS and 190.26~m for each weighted method.
+The mean ratio gives each journey equal weight regardless of length.
+Expansion, time and allocation summaries include all 18 cases.
+Table~\ref{tab:algorithm-comparison} summarises the comparison and
+Fig.~\ref{fig:overview} shows the per-algorithm means. Per-query charts for each
+metric are provided in Figs.~\ref{fig:cost}--\ref{fig:time-memory}.
+
+\IfFileExists{algorithm_comparison.tex}{\input{algorithm_comparison}}{\input{../results/algorithm_comparison}}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{overview.png}
+\caption{Mean path cost, expansion events, median search time and peak traced
+memory per algorithm over all benchmark queries (E-9 draft network). Path cost
+excludes the unreachable and start-equals-goal queries.}
+\label{fig:overview}
+\end{figure}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{path_cost.png}
+\caption{Route cost of every algorithm for each benchmark query.}
+\label{fig:cost}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.49\textwidth]{expanded_nodes.png}\hfill
+\includegraphics[width=0.49\textwidth]{execution_time.png}\\[2pt]
+\includegraphics[width=0.49\textwidth]{memory.png}
+\caption{Expansion events, median search time and peak traced memory for each query.}
+\label{fig:time-memory}
+\end{figure*}
+
+\subsection{Route Quality}
+UCS, A* and weighted bidirectional search returned a shortest route in every
+reachable query (\EvalShortestUcs{}, \EvalShortestAstar{} and
+\EvalShortestBidir{} respectively, including the start-equals-goal case), in
+agreement with their optimality guarantees for nonnegative edge costs and an
+admissible heuristic~\cite{russell2020aima}. BFS always found the route with
+the fewest connections, but this matched the shortest walking distance in only
+\EvalShortestBfs{} queries; its mean cost ratio was \EvalCostRatioBfs{} and its
+worst \EvalMaxCostRatioBfs{}.
+For example, from A Block to Mini Block (Fig.~\ref{fig:graph}) BFS chose a
+six-connection route of 164.1~m, whereas the shortest route has seven
+connections and is 154.6~m, because BFS ignores distance. The worst case was
+the Main Entrance to AU Auditorium request with the direct link closed.
+DFS found a route whenever one existed, but its routes were the poorest:
+mean cost ratio \EvalCostRatioDfs{} and up to \EvalMaxCostRatioDfs{} times the
+shortest distance, since it follows adjacency order deep into the graph.
+
+\subsection{Search Effort}
+With the Euclidean heuristic, A* expanded on average \EvalExpandedAstar{}
+nodes against \EvalExpandedUcs{} for UCS, about \EvalAstarSaving\% fewer, while
+returning the same route costs. Weighted bidirectional search expanded
+\EvalExpandedBidir{} nodes on average; its two frontiers meet in the middle, but
+it counts work on both sides and must continue until the frontier lower bounds
+prove that the best meeting is optimal. BFS (\EvalExpandedBfs) and DFS
+(\EvalExpandedDfs) expanded about as many nodes as UCS on average without any
+distance guarantee, so they offered no advantage in search effort here.
+
+\subsection{Time and Memory}
+All searches finished in microseconds on this graph size: mean median times
+were \EvalTimeUsBfs{} (BFS), \EvalTimeUsDfs{} (DFS), \EvalTimeUsUcs{} (UCS),
+\EvalTimeUsAstar{} (A*) and \EvalTimeUsBidir{}~$\mu$s (bidirectional).
+The observed ordering is consistent with the extra work of heap operations. A*'s smaller search space kept it faster than UCS.
+Bidirectional search had the largest mean median time and maintains two heaps and two parent
+maps. The same pattern appears in memory: bidirectional search had the largest
+peak allocation (\EvalMemKiBBidir{}~KiB on average), A* (\EvalMemKiBAstar{}~KiB)
+stayed below UCS (\EvalMemKiBUcs{}~KiB), and DFS was the smallest
+(\EvalMemKiBDfs{}~KiB).
+
+\subsection{Closures and Accessibility}
+In every closure scenario, no algorithm used a closed connection, and
+re-running the request without the closure restored the original route; closure
+state therefore does not persist between backend requests.
+Closing the direct link between the library and the auditorium lengthened the
+route from the Main Entrance from 95.8~m to 146.2~m, and two successive closures
+on the cross-campus route to the parking area raised its cost in steps.
+With E15 and E31 closed (B04), all three weighted searches used E63.
+Their minimum cost was 460.729~m. In a separate check, closing E63 increased the shortest cost
+from Futsal Ground to C Block from 57.544~m to 108.679~m. When
+the only link to the parking area was closed, or all thirteen traces flagged for
+building overlap were closed, all five algorithms correctly reported that no
+route existed. The declared-step-free request also returned no route, as
+expected, because no E-9 connection has yet been verified as step-free. Since
+the draft uses a false stair flag as a placeholder, stair avoidance cannot be
+evaluated meaningfully until the survey records real stairs; the filters
+themselves are covered by the automated tests. Fig.~\ref{fig:graph} shows the
+mandatory NetworkX/Matplotlib view, which highlights each route, marks closed
+connections and labels each connection with its length.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{Q08_all_algorithms.png}
+\caption{2D E-9 walking graph with the routes of all five algorithms from
+A Block to Mini Block (draft network). Edge labels give distances in metres.}
+\label{fig:graph}
+\end{figure}
+
+\subsection{Threats to Validity}
+The E-9 network remains unsurveyed. Connection lengths are polyline
+estimates, thirteen traces cross mapped building outlines, and stairs and
+accessibility are placeholders. Route costs may change after the field survey,
+and the benchmark must then be re-run (one command regenerates every table,
+chart and number in this section).
+Timings in microseconds are sensitive to the interpreter, the hardware and
+background load. Repetition and medians reduce this noise but do not remove it,
+so small time differences between algorithms should not be over-interpreted.
+Expansion counts depend on adjacency order, especially for DFS and for ties.
+Memory figures count Python allocations only. Finally, the queries were chosen
+by the team to cover important cases rather than sampled at random, so means
+describe this benchmark set, not typical campus use.
+
+
+
+\subsection{Replanning and Integration Checks}
+Table~\ref{tab:e63} isolates a change to one edge from a change to the
+search policy. The alternative via E48, E49, E55 and E52 adds 51.135~m,
+about 89 percent of the direct distance. The destination stays fixed.
+The return test exercises the order of the samples as well as the cost.
+The strict outcome expresses a lack of evidence for the journey.
+
+\begin{table}[!t]\centering
+\caption{A* checks between N19 and N21}\label{tab:e63}
+\begin{tabular}{lrr}\hline
+Condition & Cost (m) & Hops\\\hline
+Futsal Ground to C Block & 57.544 & 1\\
+E63 unavailable & 108.679 & 4\\
+E63 reopened & 57.544 & 1\\
+Reverse journey & 57.544 & 1\\
+Strict step-free & Unavailable & ---\\
+E63 and E48 unavailable & Unreachable & ---\\\hline
+\end{tabular}\end{table}
+
+The final regression run passed 164 tests and 6,188 subtests. These counts
+describe automated checks, not independent journeys. Chrome automation
+during integration exercised the five choices, closures, reversal,
+same-node and failed requests, label selection, camera movement, layer
+controls and both comparison pages. The initial A* route from Main
+Entrance to Central Library cost 77.244~m. With WebGL disabled, the 2D
+view still showed that cost. The group representative subsequently
+completed manual browser checks. No browser check verifies a physical path.
+
+\section{Interactive 3D Campus Visualization}
+\subsection{From Outlines to Landmarks}
+Blender Python scripts use the projected outline vertices and height
+estimates as the starting envelopes. A common origin allows separate
+scripts to add facade bays, parapets, glazing, roof treatments and entrances
+without shifting routing pins. Materials distinguish warm brick and
+stone from concrete, glass and metal. Vegetation and paving use licensed
+source assets with the credits recorded in the material manifest.
+The resulting differences in colour and silhouette help a viewer identify
+which side of a building a route approaches.
+
+The model distinguishes the nine original outlines from additional
+representations needed to locate all 25 named destinations. The latter
+include provisional envelopes and open facilities. For example, a sports
+ground can be identified by its surface and markings. Parking areas use
+bays and pavement. Lawns and trees provide visual context around paths.
+Roof-mounted solar arrays appear on selected buildings as reference-guided
+details. The model makes no claim about installed electrical capacity or
+the exact count of panels. Fig.~\ref{fig:plan} shows the distribution
+of open spaces and built volumes.
+
+\wideimage{plan-corrected.png}{Blender plan after the E63 correction. The pedestrian surfaces share the network frame. Landscape boundaries and facade details are illustrative.}{fig:plan}
+
+\begin{figure}[!t]\centering
+\includegraphics[width=\columnwidth]{masjid.png}
+\caption{Illustrative Masjid treatment. The dome and minaret extend the silhouette above the base envelope. Their shape and height have no surveyed status.}
+\label{fig:masjid}\end{figure}
+
+The Masjid in Fig.~\ref{fig:masjid} illustrates the distinction between
+visual recognition and geometric evidence. Arches, contrasting trim, a
+dome and a minaret give the model an identifiable silhouette. These
+features are artistic additions. The entrance node and the cost of reaching
+it do not depend on them. Likewise, the width of a rendered pedestrian
+strip cannot establish wheelchair clearance.
+
+\subsection{Export and Registration}
+The editable BLEND file retains the procedural scene. The GLB contains
+124,306 triangles and embedded textures in 26,906,348 bytes. A companion
+JSON mesh export retains geometry and identifiers for inspection. The
+application loads the textured GLB directly. Blender runs only during
+authoring. The local Three.js bundle includes the glTF loader and camera
+controls, so a user launching the application needs neither a JavaScript
+build system nor a remote asset service.
+
+Let $e,n,u$ denote east, north and up in metres relative to N01. The
+conversion used for each overlay is
+\begin{equation}
+\begin{bmatrix}x\\y\\z\end{bmatrix}_{\rm viewer}=
+\begin{bmatrix}1&0&0\\0&0&1\\0&-1&0\end{bmatrix}
+\begin{bmatrix}e\\n\\u\end{bmatrix}.
+\end{equation}
+The columns are orthonormal. A metre along an axis remains a metre,
+and north points along negative viewer $z$. The GLB is already in
+this frame. Applying the conversion to the model a second time would
+rotate it away from the traces. Checks compare model path centrelines
+with CSV samples and verify the reversed E63 sequence. A top-down view
+then makes a lateral offset easier to spot than a perspective inspection.
+
+\wideimage{campus.png}{Running Streamlit planner in Chrome. The default route follows the E-9 trace from Main Entrance to Central Library. The metrics come from the Python agent.}{fig:campus}
+
+\subsection{Map Interaction and Reuse}
+The default isometric view in Fig.~\ref{fig:campus} gives an overview
+before the user zooms to a route. An orthographic camera also supports a
+north-up preset, orbit, pan, reset and fullscreen inspection. Labels use
+stable node IDs. Users can choose either endpoint from a label popup.
+Collision suppression hides some labels at small scales, so the sidebar
+retains the full list. Junction markers are optional. Transparent
+buildings expose geometry behind walls without changing any permitted
+action in the graph.
+
+\begin{figure*}[!t]\centering
+\includegraphics[width=.49\textwidth]{e63.png}\hfill
+\includegraphics[width=.49\textwidth]{detour.png}
+\caption{The same request before and after closing E63. The direct trace skirts the pitch. Red dashes identify the closure and blue shows the four-link detour.}
+\label{fig:detour}\end{figure*}
+
+The fitted views in Fig.~\ref{fig:detour} show why drawing a straight
+segment between pins would be misleading. The sequence bends around
+the playing area. The line is drawn over the scene for legibility.
+A highlighted overlap with an outline therefore warrants investigation
+even if the line remains visible. The interface reports flagged links.
+
+A stable component key lets the browser keep the model and camera across
+requests. The viewer releases obsolete line buffers and materials,
+renders on demand and caps the pixel ratio at 1.5. Streamlit serves a
+cached directory containing only public assets. A versioned browser
+cache can reuse the GLB when a view is reconstructed. In one headless
+Chrome check the first map appeared after 3.27 seconds and the browser
+fetched the GLB once across route changes and a round trip through 2D.
+This interval includes application startup in the page, transfer, decoding
+and rendering. It cannot be compared directly with search times measured
+in microseconds. Switching views resets the camera, and restricted storage
+may require another download.
+
+\section{Ethical Considerations}
+\subsection{Access and Safety}
+A visually convincing campus can encourage excessive confidence in a
+route. On campuses worldwide a misplaced entrance may cost a pedestrian
+a few minutes or leave a wheelchair user facing an impassable stair.
+The interface labels the data as a simulation. An unknown ramp gradient,
+locked gate or inaccessible threshold requires a site check. A failure
+under strict routing says that the records cannot support a recommendation.
+It does not demonstrate that the real destination is inaccessible.
+
+In Islamabad, the team should seek Air University approval for the
+public walking network and review entrances with students with disabilities,
+facilities staff and campus administration. A survey should record
+temporary restrictions and hours of public access. In an emergency,
+users should follow campus instructions. This prototype has no live
+incident feed or certified evacuation plan.
+
+\subsection{Privacy, Mapping and Intellectual Property}
+Explicit endpoint choices allow the application to operate without
+requesting continuous device location. A sequence of queries can still
+reveal a person's routine. A deployment should minimise logging, limit
+retention and avoid collecting names with routes. Public releases should
+exclude restricted facilities, security-sensitive details and private
+interiors. A feature visible in satellite imagery does not establish
+permission to enter, map or redistribute it.
+
+The building register credits map data \copyright{} OpenStreetMap
+contributors under ODbL 1.0 \cite{osm}. Height estimates use Google Open
+Buildings under CC BY 4.0 with modified Copernicus Sentinel-2 data.
+Poly Haven assets are CC0 \cite{poly}. The local Three.js distribution
+retains its MIT notice. The report uses project renders and screenshots.
+Satellite reference imagery is excluded. AI-assisted descriptions and
+visual embellishments require the same evidence checks as manual edits.
+
+\section{Limitations and Future Work}
+The model assumes a level walking surface. Available heights describe
+buildings and do not establish path slope or indoor floor transitions.
+Classroom-level navigation would require a floor graph with explicit
+doors, stairs, lifts, elevations and access rules. Unknown accessibility
+and 13 outline conflicts take priority over adding destinations. A first
+survey should compare entrance pins with usable doors, walk the flagged
+links in both directions and measure distances, gradients, clear widths
+and thresholds. Records should retain the observation date and source.
+
+After corrections the team should repeat geometric lower-bound checks,
+rerun the same queries and preserve the earlier run for comparison.
+Testing additional devices would reveal performance limits of WebGL 2,
+especially where graphics memory or bandwidth is scarce. The schematic
+view provides a lower-cost alternative. No conclusion about visitor
+wayfinding success follows from the current software tests.
+
+\section{Member Contributions}
+Table~\ref{tab:team} separates the planned effort from documented work.
+The percentages are allocations. Commit counts cannot measure individual
+hours, design discussions or field effort.
+
+\begin{table}[!t]\centering\small
+\caption{Group G-01 responsibilities and repository evidence}\label{tab:team}
+\begin{tabular}{p{.32\columnwidth}rp{.46\columnwidth}}\hline
+Member & Plan & Documented work\\\hline
+1. Daniyal Haider & 35\% & Search, graph, agent, filters and backend tests\\
+2. Sheikh Abdullah Bin Faisal & 15\% & Sketch, E-9 data, mapping, validation and dataset text\\
+3. Zain Ali & 15\% & Evaluation, independent checks, graphs and result tables\\
+4. Abdul Moeed Raza Kazmi & 35\% & Interface, comparison, E63 integration, Blender, Three.js and final assembly\\\hline
+\end{tabular}\end{table}
+
+\section{Conclusion}
+On the E-9 simulation the practical difference between fewest hops and
+least cost appears even on a short journey between academic blocks.
+A* matched UCS on reachable costs while expanding about half as many
+nodes on average in these scenarios. The E63 experiment shows how a
+single closure changes both the computed decision and its visual
+explanation. The next milestone for practical navigation is a documented
+survey of walkability and access conditions.
+
+\section*{AI Assistance Disclosure}
+ChatGPT and OpenAI Codex assisted with planning, implementation,
+debugging, dataset processing, procedural modelling, test automation,
+documentation and integration of the report drafts. The group supplied
+campus material and user feedback, including review of the running
+application. The benchmark values come from the stored evaluation run.
+AI assistance supplies no independent verification of the campus.
+
+\FloatBarrier
+\bibliographystyle{IEEEtran}
+\bibliography{member1-references,member3-references,project}
+\end{document}

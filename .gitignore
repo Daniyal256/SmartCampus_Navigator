@@ -1,4 +1,5 @@
 .venv/
+/references/Satellite Reference.jpeg
 frontend/viewer/node_modules/
 __pycache__/
 *.py[cod]
