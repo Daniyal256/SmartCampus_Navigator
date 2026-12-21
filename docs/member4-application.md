@@ -35,10 +35,25 @@ interactive view always cover the full run. Missing values are omitted from
 bars, while measured zeros remain in the table. A failed search can still
 have measured time, expansions and memory usage.
 
+## Walking geometry
+
+Run `python -m scripts.trace_diagnostic` to regenerate [the overlay](e9-traces.png).
+Red marks entire edges listed for review in field_checks.csv. It does not
+establish the location of a collision or prove other paths clear.
+
+`visualization.route_geometry.load_traces(campus, path)` validates ordered
+CSV traces in the local N01 frame (east, north, up in metres). This planar
+source uses Z = 0. Pass the returned mapping and a SearchResult to
+`route_polyline(campus, traces, result)`. It returns XYZ tuples, one point
+for a stationary journey or an empty tuple when unreachable. Filters are
+applied by the agent before assembly. Use result.distance_m for costs.
+No model alignment is declared. The existing 2D graph remains schematic.
+
 ## AI assistance disclosure
 
 OpenAI Codex assisted with repository analysis, implementation of the Streamlit
-interface and comparison dashboard, integration with team modules, test design, test execution and
+interface and comparison dashboard, trace validation, diagnostic plotting,
+reference review, integration with team modules, test design, test execution and
 documentation. The route algorithms, campus records and graph renderer come
 from the existing team repository. AI assistance does not establish field
 accuracy or accessibility.
