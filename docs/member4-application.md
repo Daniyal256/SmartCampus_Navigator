@@ -49,10 +49,12 @@ for a stationary journey or an empty tuple when unreachable. Filters are
 applied by the agent before assembly. Use result.distance_m for costs.
 No model alignment is declared. The existing 2D graph remains schematic.
 
-## Phase 4A Blender geometry checkpoint
+## Phase 4B campus model
 
 [Open the editable model](../blender/e9_campus.blend) or inspect the
-[preliminary isometric render](e9-isometric.png). This simulation uses
+[overview](renders/overview.png), [north-up plan](renders/plan.png),
+[LTC and IAA](renders/ltc-iaa.png) and [central and western campus](renders/central-west.png).
+The [earlier massing study](e9-isometric.png) is retained for comparison. This simulation uses
 Blender 4.5.0 LTS, bundled Python 3.11.11, bpy, bmesh and mathutils.
 It requires no additional packages. Keep the project virtual environment
 for Streamlit and pytest. Run these PowerShell commands from the repository root.
@@ -70,11 +72,16 @@ checks it against the dataset, then compares it with a fresh build in memory.
 ```powershell
 & $blender --background --factory-startup --python-exit-code 1 --python blender/generate_campus.py
 & $blender --background --factory-startup --python-exit-code 1 blender/e9_campus.blend --python blender/validate_campus.py
+& $blender --background --factory-startup --python-exit-code 1 blender/e9_campus.blend --python blender/export_mesh.py
+& $blender --background --factory-startup --python-exit-code 1 blender/e9_campus.blend --python blender/views.py
+.\.venv\Scripts\python.exe -m pytest tests/test_campus_exports.py -q
 ```
 
-Append `-- --preview` to the generation command to also replace the one
-1920 × 1200 Cycles preview. Repeatability is evaluated on scene objects,
-coordinates, topology and materials. Blender binary headers can vary.
+Run each command separately and check for a successful exit before proceeding.
+The export script bakes geometry in its own background process without saving
+changes to the BLEND. The optional views command renders four 2240 × 1400
+Cycles images. Repeatability checks compare objects, coordinates, topology
+and materials. Blender binary headers can vary.
 
 ### Reading the model
 
@@ -86,22 +93,83 @@ for Blender's single-precision storage. No independent field anchors exist.
 
 - **Buildings and Labels.** B02, B07, B09, B10, B15, B16, B17, B21 and B22
   use metadata polygons checked against building_dimensions.csv. Triangulated
-  roofs and bases retain concave corners. Walls, roof colours and raised ID
-  labels are illustrative. Twelve other site records use their existing node
-  markers only. Select an object to read its custom properties.
+  roofs and bases retain concave corners. Twelve other sites use their existing
+  node markers only. Select an object to read its custom properties. Labels
+  and Label_Plates are camera-oriented annotations. Hide both while orbiting.
+  The plan shows 25 names. Angled views prioritize buildings and the gate.
 - **Walking_Paths.** E01–E62 are editable poly curves with 222 ordered points
   at Z = 0. A shared profile in Reference_Geometry draws a nominal 2 m wide,
   0.04 m thick surface for visibility. Neither dimension is surveyed.
-  Graph weights are preserved separately. Teal indicates candidate paths.
-  Red indicates outline review on E06, E12, E17, E18, E36, E38, E39, E40,
-  E43, E44, E46, E61 and E62. Hide Buildings in the Outliner to see obscured
-  segments. No path has been rerouted. All accessibility checks remain pending.
+  Graph weights are preserved separately. Enable the Review_Flags collection
+  in the Outliner (monitor toggle) for red overlays on E06, E12, E17, E18,
+  E36, E38, E39, E40, E43, E44, E46, E61 and E62. Hide Buildings and
+  Architectural_Details to inspect obscured segments. No path has been rerouted.
+  All accessibility checks remain pending.
 - **Destination_Markers and Junction_Markers.** 25 destination markers
-  (gold Main Entrance, navy other destinations) and 24 small junction diamonds
+  (gold entrance, blue parking, orange sport, navy other sites) and 24 junction diamonds
   have origins at the navigation nodes. Marker sizes have no physical meaning.
 - **Ground and Preview.** The flat backdrop is illustrative and does not
   indicate campus boundaries or terrain. The camera is orthographic.
-  Architectural_Details and Landscape are intentionally empty.
+  The pale paving follows the original centerlines. The green base extends
+  beyond the network hull for context and implies no surveyed site boundary.
+
+### Architectural and landscape assumptions
+
+`site_details.py` walks each oriented polygon edge and uses its tangent,
+outward normal and length to space window panels, reveals, trim, piers and
+chamfered roof edges. All detail meshes are separate from the base solids.
+One usable edge near each provisional pin receives an illustrative entry accent.
+Neither the door position nor the number of window bands establishes a real
+entrance or floor count. Materials use warm plaster, pale stone, muted brick,
+sandstone, blue-grey glazing, slate trim and grey roofs.
+
+| Building | Illustrative treatment |
+|---|---|
+| LTC | Brick piers every third bay, bands following the irregular walls |
+| FMC | Broad glazing with paired sandstone divisions |
+| NCSA | Narrower openings with dark trim on light stone |
+| IAA | Closely spaced ribbon glazing around the segmented outline |
+| B Block | Paired bays and brick accents |
+| A Block | Wider spacing, pale stone and sandstone divisions |
+| Admin | Low horizontal bands and wider glazed bays |
+| C Block | Repeated brick divisions on light stone |
+| Masjid | Restrained vertical openings, existing roof envelope only |
+
+The sketches suggest open areas and sports and parking locations, but do
+not establish planting plans. A seeded layout places 75 low-poly trees and
+12 rounded garden patches in clear spaces. Clearance discs are checked
+against polygon interiors, edges and trace segments before placement.
+The tree and lawn meshes are batched separately. Landscaping, surface widths,
+colors, marker dimensions and architectural elements are illustrative.
+
+### Portable and browser exports
+
+[GLB](../blender/e9_campus.glb) is glTF 2.0 with metre units. Blender maps
+local (x, y, z) to glTF (x, z, −y), with Y up. To recover the local frame,
+use (X, −Z, Y) on glTF points. The GLB uses 132 mesh nodes with 21,268
+triangles. GLB normals and material boundaries can split vertices.
+
+[Mesh JSON](../blender/e9_campus_mesh.json) schema version 1 uses 132 meshes,
+25,364 within-mesh unique vertices and 21,268 triangles. It loads with
+Python's standard json module. There is no runtime Blender dependency.
+
+- `coordinates` preserves local XYZ metres with origin metadata. Do not apply
+  the glTF transformation to the JSON. `provenance` records sources and limitations.
+- `materials` maps 23 material names to sRGB hex colors. `meshes` entries have
+  stable `id`, `category`, world-space `vertices` rounded to six decimals,
+  zero-based local triangle triples in `faces`, and one `face_materials` key
+  per triangle. Use the three vertex columns as x/y/z and face columns as
+  i/j/k for Mesh3d. Resolve the material keys to face colors.
+- Categories are `building`, `facade`, `ground`, `landscape`, `path`,
+  `destination` and `junction`. Apply transparency together to meshes sharing
+  a `building_id`. Browser consumers can combine noninteractive layers by
+  category, offsetting triangle indices by the preceding vertex count.
+- Path records include the original ordered `centerline`, `graph_distance_m`
+  and `outline_review`. The top-level `review_edges` lists all flagged IDs.
+  Markers carry the original `position` and `node_id`. The 25 `labels` provide
+  human-readable names, target IDs, node IDs and XYZ anchors separately.
+  Neither export embeds text, lights, cameras, review overlays or a route.
+  Dynamic highlighting and browser performance testing remain future work.
 
 ### Data and credits
 
@@ -120,8 +188,9 @@ Entrances, floors and actual building heights remain unverified.
 
 OpenAI Codex assisted with repository analysis, implementation of the Streamlit
 interface and comparison dashboard, trace validation, diagnostic plotting,
-reference review, Blender scene generation, mesh validation, preliminary
-rendering, integration with team modules, test design, test execution and
+reference review, Blender generation, procedural architecture and landscaping,
+material and label design, exports, geometry validation, Cycles rendering,
+integration with team modules, test design, test execution and
 documentation. The route algorithms, campus records and graph renderer come
 from the existing team repository. AI assistance does not establish field
 accuracy or accessibility.

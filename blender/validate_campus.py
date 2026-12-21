@@ -56,7 +56,10 @@ def validate(scene, campus, flagged, traces, register):
     check(scene.unit_settings.system == "METRIC" and scene.unit_settings.scale_length == 1, "Units")
     check(scene.camera.data.type == "ORTHO", "Preview camera")
     check(set(collections["Buildings"].objects.keys()) == set(HEIGHTS), "Unexpected building set")
-    check(len(collections["Labels"].objects) == 9, "Building label count")
+    check(len(collections["Labels"].objects) == 25, "Label count")
+    check({o["building_id"] for o in collections["Architectural_Details"].objects} == set(HEIGHTS),
+          "Facade ownership")
+    check({o["edge_id"] for o in collections["Review_Flags"].objects} == flagged, "Review overlay")
     for building in campus.data["buildings"]:
         check_building(scene.objects[building["id"]], building)
 
@@ -98,6 +101,8 @@ def validate(scene, campus, flagged, traces, register):
     for obj in scene.objects:
         if obj.type == "MESH":
             check(all(math.isfinite(c) for v in obj.data.vertices for c in v.co), obj.name)
+            obj.data.calc_loop_triangles()
+            check(all(t.area > 0 for t in obj.data.loop_triangles), obj.name + " degenerate triangles")
             check(not obj.data.validate(verbose=True), obj.name + " mesh needed repair")
     print(f"Validated {len(HEIGHTS)} buildings, {len(paths)} paths, {total} samples, "
           f"{len(campus.nodes)} markers and {len(flagged)} review flags.")
@@ -123,7 +128,8 @@ def snapshot(scene):
         records[obj.name] = (obj.users_collection[0].name, obj.type, tuple(obj.location),
                              tuple(obj.rotation_euler), tuple(obj.scale), shape,
                              tuple((slot.name, tuple(slot.material.diffuse_color))
-                                   for slot in obj.material_slots), dict(obj.items()))
+                                   for slot in obj.material_slots),
+                             {k: tuple(v) if k == "anchor" else v for k,v in obj.items()})
     return records
 
 

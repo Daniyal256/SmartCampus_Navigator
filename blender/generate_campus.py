@@ -17,13 +17,14 @@ sys.path.insert(0, str(ROOT / "blender"))
 from core.coordinates import node_position
 from frontend.campus_data import E9, load_e9
 from visualization.route_geometry import load_traces
+from site_details import facade, landscape
+from views import arrange, make_labels
 
 
 MODEL = ROOT / "blender" / "e9_campus.blend"
-PREVIEW = ROOT / "docs" / "e9-isometric.png"
 COLLECTIONS = ("Buildings", "Architectural_Details", "Ground", "Walking_Paths",
                "Landscape", "Destination_Markers", "Junction_Markers", "Labels",
-               "Reference_Geometry", "Preview")
+               "Reference_Geometry", "Preview", "Review_Flags", "Label_Plates")
 PATH_WIDTH = 2.0  # Illustration only. Never used for routing.
 
 
@@ -114,7 +115,7 @@ def paths(campus, flagged, traces):
     profile.data.splines[0].use_cyclic_u = True
     profile.hide_render = True
     profile.hide_set(True)
-    normal = material("Candidate walkway", (0.018, 0.29, 0.29))
+    normal = material("Candidate walkway", (0.88, 0.88, 0.83))
     review = material("Outline review", (0.79, 0.094, 0.039))
     for edge in campus.data["edges"]:
         key = edge["id"]
@@ -123,16 +124,26 @@ def paths(campus, flagged, traces):
         obj.data.bevel_mode = "OBJECT"
         obj.data.bevel_object = profile
         obj.data.use_fill_caps = True
-        obj.data.materials.append(review if key in flagged else normal)
+        obj.data.materials.append(normal)
         obj["outline_review"] = key in flagged
         obj["graph_distance_m"] = edge["distance_m"]
         obj["endpoints"] = edge["from"] + " / " + edge["to"]
+        if key in flagged:
+            overlay = poly("Review_Flags", "Review " + key, traces[key])
+            overlay.data.bevel_depth = .28
+            overlay.data.bevel_resolution = 0
+            overlay.data.materials.append(review)
+            overlay["edge_id"] = key
+    bpy.data.collections["Review_Flags"].hide_render = True
+    bpy.data.collections["Review_Flags"].hide_viewport = True
 
 
 def markers(campus, register):
     navy = material("Destination", (0.017, 0.066, 0.15))
     junction = material("Junction", (0.025, 0.16, 0.22))
     gate = material("Main Entrance", (1.0, 0.42, 0.022))
+    parking = material("Parking", (.04, .26, .52))
+    sports = material("Sport", (.76, .22, .06))
     sites = {r["entrance_node"]: r["building_id"] for r in register.values()}
     for key, node in campus.nodes.items():
         destination = node["kind"] == "destination"
@@ -140,6 +151,10 @@ def markers(campus, register):
         sides, radius, height, mat = (20, 1.65, 3, navy) if destination else (4, 1.35, 1, junction)
         if key == "N01":
             sides, radius, height, mat = 24, 2.45, 6, gate
+        elif key in ("N06", "N25"):
+            sides, radius, mat = 4, 2.2, parking
+        elif key in ("N11", "N19", "N20", "N23"):
+            sides, radius, mat = 6, 1.9, sports
         angles = [math.tau*i/sides for i in range(sides)]
         ring = [(radius*math.cos(t), radius*math.sin(t)) for t in angles]
         obj = prism(group, key, ring, height, mat, mat)
@@ -150,36 +165,30 @@ def markers(campus, register):
             obj["marker_only"] = not register[sites[key]]["footprint_xy_m"]
 
 
-def preview_setup(scene, points):
+def preview_setup(scene):
     camera = add("Preview", "E9 Isometric", bpy.data.cameras.new("Isometric"))
     scene.camera = camera
     camera.data.type = "ORTHO"
-    direction = Vector((1, -1, 1)).normalized()
-    rotation = (-direction).to_track_quat("-Z", "Y")
-    camera.rotation_euler = rotation.to_euler()
-    # Fit the projected geometry, moving only the camera.
-    projected = [rotation.inverted() @ Vector(p) for p in points]
-    x, y, _ = zip(*projected)
-    centre = Vector(((min(x)+max(x))/2, (min(y)+max(y))/2, 0))
-    camera.location = rotation @ centre + 650*direction
     camera.data.clip_end = 1500
-    camera.data.ortho_scale = max(max(x)-min(x), (max(y)-min(y))*1.6) * 1.16
     sun = add("Preview", "Daylight", bpy.data.lights.new("Daylight", "SUN"))
     sun.location = (-150, -60, 140)
     sun.rotation_euler = Vector((0.55, 0.35, -1)).to_track_quat("-Z", "Y").to_euler()
-    sun.data.energy = 2.4
-    sun.data.angle = 0.13
+    sun.data.energy = 3.3
+    sun.data.angle = 0.19
     scene.world = bpy.data.worlds.new("Sky")
-    scene.world.color = (0.66, 0.75, 0.88)
+    scene.world.color = (0.44, 0.52, 0.63)
+    scene.view_settings.look = "AgX - Medium High Contrast"
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
     scene.cycles.samples = 12
     scene.cycles.max_bounces = 3
     scene.cycles.use_denoising = True
-    scene.render.resolution_x, scene.render.resolution_y = 1920, 1200
+    scene.render.resolution_x, scene.render.resolution_y = 2240, 1400
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
-    scene.render.filepath = "//../docs/e9-isometric.png"
+    scene.render.filepath = "//../docs/renders/overview.png"
+    bpy.context.view_layer.update()
+    arrange(scene, "overview")
     for screen in bpy.data.screens:
         for area in screen.areas:
             if area.type == "VIEW_3D":
@@ -188,7 +197,7 @@ def preview_setup(scene, points):
                 space.overlay.show_overlays = False
                 space.region_3d.view_distance = 280
                 space.region_3d.view_location = (-160, -35, 0)
-                space.region_3d.view_rotation = rotation
+                space.region_3d.view_rotation = camera.rotation_euler.to_quaternion()
                 space.region_3d.view_perspective = "ORTHO"
 
 
@@ -210,14 +219,24 @@ def build(campus, flagged, traces, register):
     for name in COLLECTIONS:
         scene.collection.children.link(bpy.data.collections.new(name))
 
-    wall = material("Plaster", (0.85, 0.78, 0.64))
-    roof = material("Roof", (0.39, 0.54, 0.66))
-    ink = material("Building IDs", (0.008, 0.029, 0.053))
-    ground = material("Flat reference surface", (0.79, 0.83, 0.82))
+    wall = material("Plaster", (.88,.81,.68))
+    stone = material("Light stone", (.72,.58,.43))
+    roof = material("Roof", (.29,.33,.37))
+    ground = material("Flat reference surface", (.65,.67,.64))
+    for name, color in {
+        "Limestone": (.91,.86,.77), "Brick": (.48,.135,.07),
+        "Sandstone": (.62,.39,.19), "Slate": (.045,.075,.10),
+        "Glass": (.085,.19,.265), "Sky glass": (.15,.29,.37),
+        "Lawn": (.22,.395,.13), "Sage": (.31,.46,.19),
+        "Leaf": (.15,.35,.10), "Olive": (.29,.42,.1),
+        "Pine": (.047,.215,.115), "Bark": (.19,.095,.05),
+    }.items():
+        material(name, color)
     bounds = [p for points in traces.values() for p in points]
     for b in campus.data["buildings"]:
         key, ring, height = b["id"], b["footprint_m"], b["height_m"]
-        obj = prism("Buildings", key, ring, height, wall, roof)
+        obj = prism("Buildings", key, ring, height, stone if key in ("B09","B16","B21") else wall, roof)
+        facade(b, campus.nodes[register[key]["entrance_node"]]["position_m"])
         obj["building_name"] = b["name"]
         obj["estimated_height_m"] = height
         obj["outline_source"] = register[key]["source"]
@@ -227,22 +246,18 @@ def build(campus, flagged, traces, register):
     pad = max(x) - min(x)  # extend the neutral backdrop beyond the camera frame
     left, right, low, high = min(x)-pad, max(x)+pad, min(y)-pad, max(y)+pad
     corners = [(left, low, 0), (right, low, 0), (right, high, 0), (left, high, 0)]
-    mesh_object("Ground", "Ground surface", corners, [(0, 1, 2, 3)], ground)
+    mesh_object("Preview", "Backdrop", [(x,y,-.25) for x,y,_ in corners], [(0, 1, 2, 3)], ground)
+    from mathutils.geometry import convex_hull_2d
+    rim = [Vector((x+13*math.cos(t), y+13*math.sin(t))) for x,y,_ in bounds
+           for t in (i*math.tau/16 for i in range(16))]
+    island = list(dict.fromkeys(tuple(rim[i]) for i in convex_hull_2d(rim)))
+    base = prism("Ground", "Ground surface", island, .25, ground, material("Campus", (.32,.425,.255)))
+    base.location.z = -.25
+    landscape(campus.data["buildings"], traces)
     paths(campus, flagged, traces)
     markers(campus, register)
-    preview_setup(scene, bounds)
-    for b in campus.data["buildings"]:
-        key = b["id"]
-        text = bpy.data.curves.new(key + " ID", "FONT")
-        text.body = key
-        text.align_x = text.align_y = "CENTER"
-        text.size = 6
-        text.materials.append(ink)
-        obj = add("Labels", "Label " + key, text)
-        x, y = zip(*b["footprint_m"])
-        obj.location = (sum(x)/len(x), sum(y)/len(y), b["height_m"] + 2)
-        obj.rotation_euler = scene.camera.rotation_euler
-        obj.visible_shadow = False
+    make_labels(campus, register, material, add, mesh_object)
+    preview_setup(scene)
     bpy.context.view_layer.update()
     return scene
 
@@ -255,6 +270,3 @@ if __name__ == "__main__":
     validate(scene, *data)
     bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=str(MODEL), compress=True, relative_remap=False)
-    if "--preview" in sys.argv:
-        scene.render.filepath = str(PREVIEW)
-        bpy.ops.render.render(write_still=True)

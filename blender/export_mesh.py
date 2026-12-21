@@ -1,0 +1,111 @@
+"""Export the saved campus without modifying the editable file. Run in background."""
+import json
+import math
+from pathlib import Path
+import sys
+
+import bpy
+from mathutils import Matrix
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from generate_campus import MODEL, inputs
+from core.coordinates import node_position
+from validate_campus import validate
+
+
+LAYERS = {
+    "Buildings": "building", "Architectural_Details": "facade", "Ground": "ground",
+    "Landscape": "landscape", "Walking_Paths": "path",
+    "Destination_Markers": "destination", "Junction_Markers": "junction",
+}
+
+
+def color_hex(material):
+    def srgb(c):
+        return 12.92*c if c <= .0031308 else 1.055*c**(1/2.4)-.055
+    return "#" + "".join(f"{round(srgb(c)*255):02x}" for c in material.diffuse_color[:3])
+
+
+def geometry(obj, category, palette):
+    mesh = obj.data
+    mesh.calc_loop_triangles()
+    vertices, indices, faces, colors = [], {}, [], []
+    for tri in mesh.loop_triangles:
+        face = []
+        for index in tri.vertices:
+            point = tuple(round(c, 6) for c in mesh.vertices[index].co)
+            if point not in indices:
+                indices[point] = len(vertices)
+                vertices.append(point)
+            face.append(indices[point])
+        if len(set(face)) != 3 or not math.isfinite(tri.area) or tri.area <= 0:
+            raise ValueError(f"{obj.name}: invalid triangle")
+        faces.append(face)
+        mat = mesh.materials[tri.material_index]
+        if mat.name not in palette:
+            palette[mat.name] = color_hex(mat)
+        colors.append(mat.name)
+    if not faces:
+        raise ValueError(f"{obj.name}: no triangles")
+    return dict(id=obj.name, vertices=vertices, faces=faces,
+                face_materials=colors, **dict(obj.items()))
+
+
+def export():
+    if not bpy.app.background or not bpy.data.filepath:
+        raise RuntimeError("Open the generated model in Blender background mode")
+    scene = bpy.context.scene
+    campus, flagged, traces, register = inputs()
+    validate(scene, campus, flagged, traces, register)
+    meshes, palette = [], {}
+    data = dict(schema_version=1, campus_id="e9", status=campus.data["status"],
+                coordinates=dict(units="metres", axes=["east","north","up"],
+                                 origin_node="N01", origin=campus.data["origin"]),
+                provenance=dict(sources=campus.data["sources"], credits=scene["credits"],
+                                notice=scene["notice"], heights=scene["heights"],
+                                illustrative="Facades, landscaping, ground, markers and 2 m paving"),
+                review_edges=sorted(flagged), materials=palette, meshes=meshes,
+                labels=[dict(id=o["target_id"], node_id=o["node_id"], name=o.data.body,
+                             anchor=list(o["anchor"])) for o in bpy.data.collections["Labels"].objects])
+    bpy.ops.object.select_all(action="DESELECT")
+    # Bake the evaluated curves and object transforms in this disposable process.
+    graph = bpy.context.evaluated_depsgraph_get()
+    for group, category in LAYERS.items():
+        for obj in sorted(list(bpy.data.collections[group].objects), key=lambda o: o.name):
+            if obj.type == "CURVE":
+                converted = bpy.data.meshes.new_from_object(obj.evaluated_get(graph))
+                name, props = obj.name, dict(obj.items())
+                bpy.data.objects.remove(obj, do_unlink=True)
+                obj = bpy.data.objects.new(name, converted)
+                bpy.data.collections[group].objects.link(obj)
+                for key, value in props.items():
+                    obj[key] = value
+            elif obj.matrix_world != Matrix.Identity(4):
+                obj.data.transform(obj.matrix_world)
+                obj.matrix_world = Matrix.Identity(4)
+            obj["category"] = category
+            if category == "building":
+                obj["building_id"] = obj.name
+            if category in ("destination", "junction"):
+                obj["node_id"] = obj.name
+            record = geometry(obj, category, palette)
+            if category in ("destination", "junction"):
+                record["position"] = node_position(campus.nodes[obj.name])
+            if category == "path":
+                record["centerline"] = traces[obj.name]
+            meshes.append(record)
+            obj.select_set(True)
+    bpy.context.view_layer.update()
+    MODEL.with_name("e9_campus_mesh.json").write_text(
+        json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":")), encoding="utf-8")
+    result = bpy.ops.export_scene.gltf(filepath=str(MODEL.with_suffix(".glb")), export_format="GLB",
+                                       use_selection=True, export_yup=True, export_extras=True,
+                                       export_animations=False, export_cameras=False, export_lights=False)
+    if "FINISHED" not in result:
+        raise RuntimeError("GLB export failed")
+    print("Exported", len(meshes), "meshes,", sum(len(m["vertices"]) for m in meshes),
+          "vertices,", sum(len(m["faces"]) for m in meshes), "triangles")
+
+
+if __name__ == "__main__":
+    export()
