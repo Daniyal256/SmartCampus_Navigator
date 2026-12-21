@@ -1,0 +1,16 @@
+{
+  "name": "e9-map",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "esbuild viewer.js --bundle --minify --legal-comments=inline --target=es2020 --outfile=public/viewer.min.js",
+    "test:browser": "node browser-check.cjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.11",
+    "playwright-core": "1.56.1"
+  }
+}

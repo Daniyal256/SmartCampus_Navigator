@@ -1,4 +1,42 @@
-# Smart Campus Navigator — Member 1 backend
+# Smart Campus Navigator — Air University E-9
+
+The Streamlit planner opens the [textured 3D campus](docs/screenshots/phase5/campus.png).
+Select endpoints in the sidebar or click a map label. Use **Fit route** to
+inspect the path, **Top view** for north-up orientation, or **2D graph**
+for the schematic view. Both views use the same Python search result.
+
+The Streamlit component sends ordered walking traces and closures to Three.js.
+It maps local metres from (east, north, up) to (east, up, −north) at N01.
+Route updates reuse the scene. The browser can cache the versioned GLB
+when switching views. See the [developer instructions](docs/member4-application.md#dependencies-browser-checks-and-troubleshooting)
+for rebuilding the local bundle. Codex assisted with the viewer, integration
+and automated checks, as disclosed in the [Member 4 notes](docs/member4-application.md).
+
+### Run the application (Windows PowerShell)
+
+From a fresh clone with Python 3.12, run these commands at the repository root.
+Skip the first line if the project virtual environment already exists.
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e ".[test,eval,ui]"
+.\.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+Open the local URL printed by Streamlit. Use a recent WebGL 2 browser with
+hardware acceleration. The app serves the bundled Three.js code and 26.91 MB
+GLB locally. Blender and Node.js are unnecessary for normal use. If loading
+fails, use **2D graph**, check that the GLB and viewer bundle are present,
+and see [viewer setup and troubleshooting](docs/member4-application.md#interactive-3d-campus).
+
+**Simulation only.** Walking geometry, entrances and accessibility await
+field checks. Thirteen candidate paths intersect mapped outlines. The
+E63 connection exists according to a campus user. Its 57.544 m cost and
+alignment are estimates. See [data sources](data/campuses/e9/data_sources.md),
+[model and texture credits](docs/member4-application.md#data-and-credits)
+and the [Three.js MIT license](frontend/viewer/public/THREE-LICENSE.txt).
+
+## Member 1 backend
 
 Air University AI Lab, Group 01. Member 1 implements the weighted walking graph,
 five search algorithms, admissible heuristic, goal-based agent, path closures,
@@ -126,8 +164,7 @@ validated explicitly; reopening a path means omitting its ID on the next call.
   needs Member 2/4 inputs and review.
 - Repeated runtime measurements, peak memory measurements and charts belong to
   Member 3. No experimental benchmark results are claimed here.
-- The optional UI/3D prototype may exist locally but is not part of Member 1's
-  documentation chunk and is not required to run the backend.
+- The interactive UI above uses this backend. The CLI runs independently.
 
 For the CSV schema, origin conventions and diagnostics, see
 [CSV datasets](docs/csv-datasets.md). Try the bundle from the CLI:

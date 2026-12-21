@@ -10,6 +10,13 @@ from frontend.planner import details, controls, search, summary
 
 
 st.set_page_config(page_title="E-9 Navigator | Air University", layout="wide")
+st.html("""<style>
+.stMainBlockContainer {padding-top: 3.6rem; max-width: 1580px}
+.stMainBlockContainer h1 {font-size: 2rem; padding: 0 0 .35rem}
+.stMainBlockContainer h3 {font-size: 1.25rem}
+.stMainBlockContainer [data-testid="stVerticalBlock"] {gap: .55rem}
+[data-testid="stMetricValue"] {font-size: 1.55rem}
+</style>""")
 st.caption("AIR UNIVERSITY   /   ISLAMABAD   /   E-9")
 st.title("Campus Navigator", anchor=False)
 st.markdown("**Simulation only**  ·  Walking routes and accessibility await field verification.")
@@ -22,10 +29,14 @@ except (ValueError, OSError, csv.Error, KeyError) as error:
 
 view = st.segmented_control("View", ["Route planner", "Live comparison", "Saved benchmarks"],
                             default="Route planner", key="view", label_visibility="collapsed")
+if view != "Route planner":
+    for key in ("map_mode", "distances"):
+        if key in st.session_state:
+            st.session_state[key] = st.session_state[key]
 if view == "Saved benchmarks":
     from frontend.comparison import benchmarks
     # Retain planner widgets while the independent benchmark view is active.
-    for key in ("junctions", "start", "goal", "algorithm", "policy", "blocked", "distances"):
+    for key in ("junctions", "start", "goal", "algorithm", "policy", "blocked"):
         if key in st.session_state:
             st.session_state[key] = st.session_state[key]
     benchmarks()
@@ -47,15 +58,21 @@ except ValueError as error:
     st.stop()
 
 summary(result)
-heading, settings = st.columns([3, 1])
+heading, settings = st.columns([2, 1], vertical_alignment="center")
 heading.subheader(f"{campus.nodes[result.start]['name']} → {campus.nodes[result.goal]['name']}",
                   anchor=False)
-distances = settings.toggle("Edge lengths (m)", key="distances")
-st.caption("S = start   ·   G = goal   ·   Red × = blocked   ·   "
-           "Grey lines show candidate connections, including those excluded by policy. "
-           "This diagram omits path bends.")
-figure = campus_figure(campus, result, st.session_state.blocked, distances)
-st.pyplot(figure, clear_figure=True)
+mode = settings.segmented_control("Map", ["3D campus", "2D graph"], default="3D campus",
+                                  key="map_mode", label_visibility="collapsed")
+if mode == "2D graph":
+    distances = st.toggle("Edge lengths (m)", key="distances")
+    st.caption("S = start   ·   G = goal   ·   Red × = blocked   ·   "
+               "Grey lines show candidate connections, including those excluded by policy. "
+               "This diagram omits path bends.")
+    figure = campus_figure(campus, result, st.session_state.blocked, distances)
+    st.pyplot(figure, clear_figure=True)
+else:
+    from frontend.viewer_3d import show_campus
+    show_campus(campus, result, request["blocked_edges"], flagged)
 details(campus, result, flagged)
 
 with st.expander("About the E-9 data"):

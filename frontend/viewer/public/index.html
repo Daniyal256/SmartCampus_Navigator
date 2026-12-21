@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>E-9 interactive campus</title>
+<style>
+*{box-sizing:border-box}
+:root{font:13px/1.4 "Segoe UI",Arial,sans-serif;color:#142f46;background:#fff;--teal:#006b69}
+body{margin:0}
+#viewer{height:clamp(475px,56vw,660px);display:flex;flex-direction:column;border:1px solid #ccd8df;border-radius:10px;overflow:hidden;background:white}
+#viewer:fullscreen{width:100vw;height:100vh;border:0;border-radius:0}
+#toolbar,footer,.group,label{display:flex;align-items:center;gap:7px}
+#toolbar,footer{padding:9px 12px;flex-wrap:wrap;justify-content:space-between}
+button{font:inherit;font-weight:600;color:inherit;cursor:pointer;border:1px solid #ccd8df;background:#fff;border-radius:6px;padding:6px 10px}
+button[aria-pressed=true]{background:#e1f3f0;border-color:#7bb8b4;color:#005b5b}
+button:hover{color:var(--teal);border-color:var(--teal)}
+button:disabled{opacity:.48;cursor:default}
+label{gap:4px;cursor:pointer;white-space:nowrap}
+input{accent-color:var(--teal);margin:0 2px 0 4px;width:15px;height:15px}
+#stage{position:relative;flex:1;min-height:0;background:#e9eff1;overflow:hidden;isolation:isolate}
+canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+canvas:active{cursor:grabbing}
+#markers,#labels{position:absolute;inset:0;pointer-events:none}
+.tag,.pin,.cross{position:absolute;left:0;top:0;white-space:nowrap;line-height:1.25;user-select:none}
+.tag{padding:3px 6px;font-size:11px;background:#fffffff2;border:1px solid #142f4630;
+border-radius:4px;box-shadow:0 1px 3px #142f4621;pointer-events:auto}
+.tag.major{background:#142f46eb;color:#fff}
+.tag:hover{background:#006b69;color:white}
+.pin{border-radius:16px;padding:4px 9px;color:white;font-weight:700;font-size:12px;box-shadow:0 1px 5px #10283877;border:2px solid #fff}
+.pin:before{content:"";background:inherit;position:absolute;bottom:-11px;left:calc(50% - 6px);width:8px;height:8px;border:2px solid #fff;border-radius:50%}
+.start{background:#087a47}.goal{background:#c12b3a}
+.both{background:linear-gradient(90deg,#087a47 50%,#c12b3a 50%)}
+.cross{color:white;background:#ae301c;border:2px solid white;font:bold 16px/17px Arial;border-radius:50%;width:21px;text-align:center}
+#info{position:absolute;background:white;box-shadow:0 4px 18px #142f4633;left:12px;bottom:12px;border-radius:8px;padding:11px;max-width:95%}
+#info strong{display:inline-block;margin:0 12px 10px 2px}
+#close{float:right;border:0;padding:0 5px;font-size:16px}
+#status{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;border-radius:8px;padding:16px;max-width:95%;text-align:center;box-shadow:0 2px 12px #142f461c}
+progress{display:block;accent-color:var(--teal);height:8px;width:200px;margin:10px auto 0}
+#notice{position:absolute;top:10px;left:10px;padding:5px 9px;border-radius:5px;background:#fff6df;color:#744208;pointer-events:none;max-width:90%}
+#notice:empty{display:none}
+footer{font-size:12px}
+footer span{display:flex;align-items:center;gap:5px}
+footer i{height:9px;width:9px;border-radius:50%}
+footer .route{width:21px;height:4px;background:#1262eb;border-radius:2px}
+footer .blocked{width:20px;height:0;border-top:3px dashed #bd381c;border-radius:0}
+#hint{color:#486175}
+@media(max-width:820px){#toolbar{justify-content:center}#hint{display:none}button{padding:5px 8px}footer{justify-content:center}}
+@media(max-width:500px){#toolbar,.group,footer{gap:5px;font-size:11px}button{padding:5px}#toolbar,footer{padding:6px}input{width:12px;height:12px}}
+</style>
+</head>
+<body>
+<main id="viewer">
+  <div id="toolbar" aria-label="Map controls">
+    <div class="group">
+      <button id="iso">Isometric</button><button id="plan">Top view</button>
+      <button id="fit" disabled>Fit route</button><button id="reset">Reset</button>
+      <button id="full">Fullscreen</button>
+    </div>
+    <div class="group">
+      <label><input id="names" type="checkbox" checked> Labels</label>
+      <label><input id="junctions" type="checkbox"> Junctions</label>
+      <label><input id="transparent" type="checkbox"> Transparent buildings</label>
+    </div>
+  </div>
+  <section id="stage" aria-label="Interactive campus map">
+    <canvas aria-label="Three-dimensional E-9 campus"></canvas>
+    <div id="labels"></div><div id="markers"></div>
+    <div id="notice" role="status"></div>
+    <div id="info" hidden>
+      <button id="close" aria-label="Close selection">×</button>
+      <strong></strong>
+      <div class="group"><button id="useStart">Set start</button><button id="useGoal">Set destination</button></div>
+    </div>
+    <div id="status" role="status">Loading campus…<progress></progress></div>
+  </section>
+  <footer>
+    <div class="group">
+      <span><i class="start"></i>Start</span><span><i class="goal"></i>Destination</span>
+      <span><i class="route"></i>Route</span><span><i class="blocked"></i>Blocked</span>
+    </div>
+    <span id="hint">Drag to orbit · Right-drag to pan · Scroll to zoom</span>
+  </footer>
+</main>
+<script src="viewer.min.js"></script>
+</body>
+</html>

@@ -1,14 +1,101 @@
 # E-9 route planner
 
-Run `python -m streamlit run app.py` from the repository root with the UI extra installed.
+## Interactive 3D campus
+
+Use Python 3.12 and run the following from the repository root in PowerShell.
+For an existing environment skip creation and install only if dependencies are missing.
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e ".[test,eval,ui]"
+.\.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+The planner defaults to the [3D campus](screenshots/phase5/campus.png).
+Use the sidebar or click a visible label and choose **Set start** or
+**Set destination**. Labels can hide at small scales to avoid overlap.
+Zoom in or use the sidebar to reach a hidden destination. Drag to orbit,
+right-drag to pan and scroll to zoom. **Top view** puts north at the top.
+**Fit route** follows changes to the active route until the camera is
+moved manually. **Reset** restores the full isometric campus. Toggle labels,
+junctions or [building transparency](screenshots/phase5/layers.png) independently.
+Fullscreen uses the browser's fullscreen API and may require site permission.
+
+### Route and model flow
+
+1. Streamlit calls the Python navigation agent with the chosen policy,
+   algorithm and closures. Both map modes use the same result object.
+2. [viewer_3d.py](../frontend/viewer_3d.py) assembles the ordered trace
+   with `route_polyline`, including reversed edges, and sends the selected
+   endpoints, blocked polylines, edge IDs, overlap warnings and backend cost.
+   One metre stays one metre. East, north, up becomes east, up, minus north
+   exactly once. N01 remains the origin. GLB vertices already use this frame.
+3. A keyed Streamlit component receives small JSON messages. Streamlit
+   caches a temporary public folder containing only the viewer HTML, bundle,
+   Three.js license and a copy of `blender/e9_campus.glb`. The model travels
+   through a versioned local HTTP request, outside the widget messages.
+   On localhost or HTTPS, the viewer stores the parsed file's original bytes
+   in browser Cache Storage under a versioned model URL. A successful
+   replacement removes the older version. When storage is unavailable,
+   returning from another view may download the model again.
+4. [viewer.js](../frontend/viewer/viewer.js) uses Three.js GLTFLoader,
+   OrbitControls and an orthographic camera. Each rerun replaces only
+   the overlays and endpoint pins. It disposes of old line buffers and
+   materials. A manual camera pose stays in place. Leaving the viewer
+   unmounts the component and returning builds a new scene and resets the camera.
+   Rendering is demand-driven, shadows are static and pixel ratio is capped at 1.5.
+5. Green S and red G mark the routing pins. A combined marker replaces
+   the line for a stationary route. Unreachable requests keep the endpoints
+   and remove the route. Dashed red lines and crosses indicate closures.
+   The blue line is drawn over the scene for legibility. The 13 outline
+   conflicts remain flagged, and a warning identifies affected route edges.
+   The display overlay does not establish a physical passage through buildings.
+
+Try [E63 open](screenshots/phase5/e63.png) and [E63 closed](screenshots/phase5/detour.png).
+On A* from N19 to N21 expect 57.544 m and 108.679 m respectively.
+Reopen the link and try strict step-free routing. No verified route is available.
+
+### Dependencies, browser checks and troubleshooting
+
+Use a current WebGL 2 browser with hardware acceleration enabled. If the map
+fails, switch to **2D graph** to continue with the same request. Check
+browser graphics support, available GPU memory, permission to write the
+system temporary directory and local access to Streamlit's component URLs.
+Check that the 26,906,348-byte GLB and `frontend/viewer/public/` files
+are intact. Restart Streamlit and hard-refresh after changing viewer assets.
+Geometry is shared across views, but the lighting and reflections in WebGL
+differ from Blender Cycles. Cold startup depends on the browser and hardware.
+
+The bundled viewer includes Three.js 0.180.0 and its addons under the
+[MIT license](../frontend/viewer/public/THREE-LICENSE.txt). It loads local
+assets with no CDN dependency. The existing OpenStreetMap, height and
+Poly Haven credits below still apply. No Blender or npm install is required
+to run a checkout with the bundled files.
+
+For development only, install Node.js with npm. The lockfile pins the
+dependencies, including esbuild 0.25.11 and Playwright Core 1.56.1.
+Run these commands in another terminal while the app is running.
+
+```powershell
+Set-Location frontend/viewer
+npm.cmd ci --ignore-scripts
+npm.cmd run build
+$env:E9_URL = "http://127.0.0.1:8501"
+npm.cmd run test:browser
+```
+
+The browser check launches installed Chrome in an isolated headless session,
+allows software WebGL and writes four captures under `docs/screenshots/phase5/`.
+Set `E9_BROWSER` to `msedge` to target installed Edge. Change `E9_URL` if
+Streamlit selected another port. Keep the bundled JS in sync with the source.
 
 ## How the planner works
 
 The sidebar stores node IDs, algorithm, policy and closures in Streamlit
 widget state. Each rerun loads the small E-9 CSV bundle and calls
 `NavigationAgent.plan` once. Its immutable `SearchResult` feeds the metrics,
-ordered steps and Member 3's `draw_route` directly. No prior result is stored.
-Changing display options also runs a new search, so single-run times vary.
+ordered steps, the 3D map or Member 3's `draw_route`. No prior result is stored.
+Streamlit reruns trigger a new search. Camera and layer controls stay in the browser.
 The time covers search and reconstruction. Expansion counts are events.
 
 Closures filter both directions for this request. Remove individual selections
@@ -368,9 +455,9 @@ Python's standard json module. There is no runtime Blender dependency.
   Markers carry the original `position` and `node_id`. The 25 `labels` provide
   human-readable names, target IDs, node IDs and XYZ anchors separately.
   Neither export embeds text, lights, cameras, review overlays or a route.
-  Dynamic highlighting and browser performance testing remain future work.
+  The interactive viewer adds its own route and labels at runtime.
 
-### Three.js handoff
+### Three.js model conventions
 
 Keep the `destination` category visible. The exporter substitutes each hidden
 pin's facility geometry into the corresponding N node in its disposable scene.
@@ -430,6 +517,9 @@ choosing provisional site envelopes, implementing their geometry, reviewing
 rendered previews and checking the rebuilt assets. Codex also assisted with
 the illustrative Masjid design, material changes, pavement winding diagnosis,
 the E63 alignment estimate, dataset correction, benchmark rerun and export
-verification. The project member confirmed E63's existence. The route algorithms, campus records and graph renderer come
+verification. Codex also assisted with the Three.js component, Python route
+payload, dependency bundling, browser automation, screenshot review and
+regression tests. The project member confirmed E63's existence.
+The route algorithms, campus records and graph renderer come
 from the existing team repository. AI assistance does not establish field
 accuracy or accessibility.

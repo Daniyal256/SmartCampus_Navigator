@@ -44,10 +44,15 @@ def controls(campus, compare):
         elif policy == "Strict step-free":
             st.caption("Only verified step-free connections qualify. None are verified yet.")
         paths = {edge["id"]: f"{edge['id']} · {edge['name']}" for edge in campus.data["edges"]}
+        # The multi-select shrinks on blur. Keep the action above it so a click
+        # cannot miss the button when several closures are selected.
+        with st.container(horizontal=True, vertical_alignment="center", horizontal_alignment="distribute"):
+            st.write("Blocked paths")
+            if st.session_state.get("blocked"):
+                st.button("Reopen all paths", on_click=reopen_all, type="tertiary")
         blocked = st.multiselect("Blocked paths", list(paths), format_func=paths.get,
-                                 key="blocked", placeholder="Search by path ID or name")
-        if blocked:
-            st.button("Reopen all paths", on_click=reopen_all)
+                                 key="blocked", placeholder="Search by path ID or name",
+                                 label_visibility="collapsed")
         st.caption("The route updates automatically when you change a selection.")
 
     return algorithm, dict(
